@@ -69,10 +69,39 @@ def test_eco_mostra_os_enderecos_reais():
         % (sorted(set(achados)), sorted(esperados)))
 
 
+def test_incidente_nomeia_o_schema():
+    """O 'make incidente' (eco e DROP) precisa NOMEAR o schema (prod), e nao
+    perder ${AMBIENTE:-prod} por escape de $ errado: com um $ so o Make come a
+    expressao (vazia) e sobra ".fct_pedidos_dia", virando SQL quebrado e um eco
+    sem schema ao aluno."""
+    seco = subprocess.run(
+        ["make", "-n", "incidente"], cwd=RAIZ,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    ).stdout.decode("utf-8", "replace")
+    linhas = [l for l in seco.splitlines() if "fct_pedidos_dia" in l]
+    assert linhas, "make incidente nao menciona fct_pedidos_dia"
+    for linha in linhas:
+        assert not re.search(r"(?<![\w}])\.fct_pedidos_dia", linha), (
+            "make incidente manda ao shell %r (schema vazio: escape de $ errado)"
+            % linha.strip())
+    # o eco e seguro de rodar: o shell resolve ${AMBIENTE:-prod} -> 'prod'
+    ecos = [l for l in linhas if "Incidente:" in l]
+    assert ecos, "make incidente nao ecoa a mensagem do incidente"
+    ambiente = {k: v for k, v in os.environ.items() if k != "AMBIENTE"}
+    for linha in ecos:
+        saida = subprocess.run(
+            ["bash", "-c", linha], cwd=RAIZ, env=ambiente,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        ).stdout.decode("utf-8", "replace")
+        assert "prod.fct_pedidos_dia" in saida, (
+            "make incidente ecoa %r (schema vazio ao aluno)" % saida.strip())
+
+
 if __name__ == "__main__":
     try:
         test_eco_mostra_os_enderecos_reais()
+        test_incidente_nomeia_o_schema()
     except AssertionError as e:
         print("\033[91m[X]\033[0m", e)
         sys.exit(1)
-    print("\033[92m[OK] O eco do Makefile mostra os enderecos reais.\033[0m")
+    print("\033[92m[OK] O eco do Makefile mostra os enderecos reais e o schema.\033[0m")

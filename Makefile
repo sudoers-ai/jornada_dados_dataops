@@ -106,8 +106,8 @@ backfill:    ## refaz um periodo (make backfill de=2026-08-01 ate=2026-08-30)
 	@$(DC) exec -T airflow bash -c 'd="$(de)"; while [[ "$$d" < "$(ate)" || "$$d" == "$(ate)" ]]; do airflow dags test carga_noturna "$$d" || exit 1; d=$$(date -I -d "$$d + 1 day"); done'
 
 incidente:   ## simula um incidente: a gold some (siga docs/runbook.md para voltar)
-	@docker exec -i dataops_postgres psql -U sudoers -d liga -c "DROP TABLE IF EXISTS ${AMBIENTE:-prod}.fct_pedidos_dia CASCADE" >/dev/null
-	@echo "  Incidente: a gold ${AMBIENTE:-prod}.fct_pedidos_dia sumiu. O painel ficou vazio."
+	@docker exec -i dataops_postgres psql -U sudoers -d liga -c "DROP TABLE IF EXISTS $${AMBIENTE:-prod}.fct_pedidos_dia CASCADE" >/dev/null
+	@echo "  Incidente: a gold $${AMBIENTE:-prod}.fct_pedidos_dia sumiu. O painel ficou vazio."
 	@echo "  Siga o runbook (docs/runbook.md) para recuperar a carga."
 
 # ---------------------------------------------------------------- provas
