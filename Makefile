@@ -156,6 +156,7 @@ testar-sem-solucao: subir ## (prova) a trilha fecha com gabarito e os chamados r
 testar-com-solucao: subir ## (prova, repo privado) aplica SOLUCOES=pasta: solucoes aprovam, erradas reprovam
 	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=caminho/da/pasta" && exit 1)
 	@bash scripts/esperar.sh
+	@$(DC) exec -T airflow python tests/testar_trilha.py
 	@rm -rf saida/solucoes; mkdir -p saida/solucoes; cp -r "$(SOLUCOES)"/*.sql saida/solucoes/ 2>/dev/null || true
 	@$(DC) exec -T airflow python tests/testar_cenarios.py --solucoes saida/solucoes; r=$$?; rm -rf saida/solucoes; exit $$r
 
