@@ -11,8 +11,9 @@ dado ruim, uma esteira que não deixa a mudança quebrada chegar à produção, 
 ordem certa, retentativas, backfill, métricas, alertas, uma meta de frescor (SLO) e um
 runbook para quando — não *se* — o incidente vier.
 
-O laboratório é o e-commerce da Liga (SP, MG e RJ). A origem é fixa: **semente fixa e
-datas fixas (agosto de 2026)**, para a conferência ser a mesma em qualquer máquina.
+O laboratório é o e-commerce da Liga (SP, MG e RJ). A origem é o mês de **agosto de 2026**
+do momento **v1-padrao-2026-09** da Liga — fixo, para a conferência ser a mesma em
+qualquer máquina.
 
 ## 🧰 O que você vai usar
 
@@ -33,12 +34,28 @@ O **dbt** roda dentro do container do Airflow (bronze/silver/gold em SQL).
   terminal do **Ubuntu**.
 - Confira tudo com: `make verificar`.
 
-Laboratório enxuto (LocalExecutor, sem Celery nem Redis). Pede uns **4 GB** livres.
+Laboratório enxuto (LocalExecutor, sem Celery nem Redis). Pede uns **4 GB** de RAM
+livres e cerca de **4 GB** de disco para as imagens da Liga (baixadas uma vez).
+
+## Instalar
+
+Você vai precisar do Docker aberto. Só isso.
+
+1. `make instalar` — baixa as ferramentas prontas da Jornada (só na primeira
+   vez; depois fica guardado no seu computador).
+2. `make subir` — liga tudo e deixa o ambiente pronto com os dados da Liga.
+
+Pronto. Comece pela primeira pasta da trilha.
+
+Dica: se um dia aparecer "há versão nova", é porque a Jornada melhorou as
+ferramentas. Enquanto você estiver no meio de um desafio, nada muda. Quando
+quiser atualizar, feche os desafios abertos e rode `make atualizar`.
 
 ## 🚀 Subir
 
 ```bash
 make verificar      # Docker, portas e memória
+make instalar       # baixa as imagens da Liga (só na 1ª vez)
 make subir          # sobe os serviços e carrega a origem (leva 1 a 2 min na 1ª vez)
 make status         # onde eu parei?
 ```
@@ -59,7 +76,7 @@ que **você** fez. O detalhe item a item é o `make conferir e=N`; o resumo, o `
 | 3 | CI/CD: promover sem quebrar | [trilha/03_ci_cd](trilha/03_ci_cd/README.md) |
 | 4 | A DAG da carga noturna | [trilha/04_a_dag](trilha/04_a_dag/README.md) |
 | 5 | Agendamento e retentativas | [trilha/05_agendamento_e_retries](trilha/05_agendamento_e_retries/README.md) |
-| 6 | Backfill de 30 dias | [trilha/06_backfill](trilha/06_backfill/README.md) |
+| 6 | Backfill de 31 dias | [trilha/06_backfill](trilha/06_backfill/README.md) |
 | 7 | Logs, métricas e alertas | [trilha/07_observabilidade](trilha/07_observabilidade/README.md) |
 | 8 | Frescor e SLO | [trilha/08_frescor_e_slo](trilha/08_frescor_e_slo/README.md) |
 | 9 | O incidente e o runbook | [trilha/09_o_incidente](trilha/09_o_incidente/README.md) |
