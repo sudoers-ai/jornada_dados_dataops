@@ -1,0 +1,5 @@
+{
+  "retries": 2,
+  "espera_segundos": 30,
+  "espera_crescente": true
+}

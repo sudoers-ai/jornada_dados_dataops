@@ -1,0 +1,125 @@
+# ==========================================================================
+# Liga Sudoers - DataOps, CI/CD, Orquestracao e Confiabilidade (DE 12)
+#
+#   make ajuda      lista tudo
+#
+# Dois atalhos acompanham a trilha inteira:
+#   make status          onde eu parei?  (os servicos e o resumo de cada etapa)
+#   make conferir e=N    fiz certo?      (uma etapa, item por item)
+# ==========================================================================
+.DEFAULT_GOAL := ajuda
+SHELL := /bin/bash
+DC    := docker compose
+
+$(shell [ -f .env ] || cp .env.example .env 2>/dev/null)
+-include .env
+
+.PHONY: ajuda verificar subir carregar status derruba limpar logs diagnostico \
+        conferir gabarito dag backfill incidente psql sql cenario dica cenarios \
+        testar-trilha testar-cenarios
+
+ajuda:  ## mostra esta ajuda
+	@echo ""
+	@echo "  Liga Sudoers - DataOps, CI/CD, Orquestracao e Confiabilidade (DE 12)"
+	@echo "  ---------------------------------------------------------------"
+	@grep -hE '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
+	  | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[1m%-16s\033[0m %s\n", $$1, $$2}'
+	@echo ""
+	@echo "  Etapas do make conferir e=N: 0 ambiente, 1 git e revisao, 2 testes de dados,"
+	@echo "  3 CI/CD, 4 a DAG, 5 retentativas, 6 backfill, 7 observabilidade,"
+	@echo "  8 frescor e SLO, 9 o incidente"
+	@echo "  Chamados do dia a dia (depois da trilha): make cenarios"
+	@echo ""
+
+# ---------------------------------------------------------------- ambiente
+verificar:   ## confere Docker, portas e memoria ANTES de subir
+	@bash scripts/verificar.sh
+
+subir:       ## sobe os servicos e carrega a origem na primeira vez
+	$(DC) up -d --build
+	@echo "aguardando o Postgres e o Airflow ficarem prontos (pode levar 1 a 2 min)..."
+	@bash scripts/esperar.sh
+	@$(DC) exec -T airflow bash carga/carregar.sh
+	@echo ""
+	@echo "  Tudo no ar."
+	@echo "  Airflow:    http://localhost:${PORTA_AIRFLOW:-9640}   (usuario sudoers / senha password)"
+	@echo "  Grafana:    http://localhost:${PORTA_GRAFANA:-9643}"
+	@echo "  Prometheus: http://localhost:${PORTA_PROMETHEUS:-9642}"
+	@echo "  Primeira vez? Continue em trilha/01_git_e_revisao/README.md"
+	@echo "  Voltando?     make status mostra onde voce parou"
+	@echo ""
+
+carregar:    ## recarrega a origem (schema loja), sempre com os mesmos dados
+	@bash scripts/esperar.sh
+	@$(DC) exec -T airflow bash carga/carregar.sh
+
+status:      ## onde eu parei? os servicos e o que ja foi feito em cada etapa
+	@bash scripts/status.sh
+
+derruba:     ## para os containers (MANTEM os dados e o seu trabalho)
+	$(DC) down
+
+limpar:      ## para tudo e APAGA o banco (recomeca do zero)
+	@SIM=$(SIM) bash scripts/limpar.sh
+
+logs:        ## segue os logs de um servico (make logs s=airflow)
+	@test -n "$(s)" || (echo "uso: make logs s=airflow   (postgres, airflow, statsd, prometheus, grafana)" && exit 1)
+	$(DC) logs -f $(s)
+
+diagnostico: ## junta tudo que o instrutor precisa para te ajudar
+	@bash scripts/diagnostico.sh
+
+# --------------------------------------------------------------- trabalho
+psql:        ## abre o psql no banco liga (saia com \q)
+	@docker exec -it dataops_postgres psql -U sudoers -d liga
+
+sql:         ## roda um arquivo .sql no banco liga (make sql f=ops/slo.sql)
+	@test -n "$(f)" || (echo "uso: make sql f=ops/slo.sql" && exit 1)
+	@$(DC) exec -T airflow psql -v ON_ERROR_STOP=1 -f $(f)
+
+dag:         ## roda a carga noturna para um dia (make dag d=2026-08-30)
+	@test -n "$(d)" || (echo "uso: make dag d=2026-08-30" && exit 1)
+	@bash scripts/esperar.sh
+	@$(DC) exec -T airflow airflow dags test carga_noturna $(d)
+
+backfill:    ## refaz um periodo (make backfill de=2026-08-01 ate=2026-08-30)
+	@test -n "$(de)" -a -n "$(ate)" || (echo "uso: make backfill de=2026-08-01 ate=2026-08-30" && exit 1)
+	@bash scripts/esperar.sh
+	@$(DC) exec -T airflow bash -c 'd="$(de)"; while [[ "$$d" < "$(ate)" || "$$d" == "$(ate)" ]]; do airflow dags test carga_noturna "$$d" || exit 1; d=$$(date -I -d "$$d + 1 day"); done'
+
+incidente:   ## simula um incidente: a gold some (siga docs/runbook.md para voltar)
+	@docker exec -i dataops_postgres psql -U sudoers -d liga -c "DROP TABLE IF EXISTS ${AMBIENTE:-prod}.fct_pedidos_dia CASCADE" >/dev/null
+	@echo "  Incidente: a gold ${AMBIENTE:-prod}.fct_pedidos_dia sumiu. O painel ficou vazio."
+	@echo "  Siga o runbook (docs/runbook.md) para recuperar a carga."
+
+# ---------------------------------------------------------------- provas
+conferir:    ## fiz certo? uma etapa (e=4) ou um chamado (c=j1)
+	@if [ -n "$(e)" ]; then bash scripts/conferir.sh "$(e)"; \
+	 elif [ -n "$(c)" ]; then bash scripts/cenario.sh conferir "$(c)"; \
+	 else echo "uso: make conferir e=0  (a etapa) ou  make conferir c=j1  (um chamado)"; exit 1; fi
+
+gabarito:    ## aplica a RESPOSTA de uma etapa da trilha (make gabarito e=2)
+	@test -n "$(e)" || (echo "uso: make gabarito e=N   (N de 1 a 9)" && exit 1)
+	@bash scripts/esperar.sh
+	@$(DC) exec -T airflow python -m liga.gabarito $(e)
+
+# ---------------------------------------------------------- chamados do dia a dia
+cenario:     ## abre um chamado do dia a dia (make cenario c=j1); c=0 desfaz os abertos
+	@test -n "$(c)" || (echo "uso: make cenario c=j1   (c=0 desfaz os abertos; a lista: make cenarios)" && exit 1)
+	@bash scripts/cenario.sh abrir "$(c)"
+
+dica:        ## a proxima dica de um chamado (make dica c=j1)
+	@test -n "$(c)" || (echo "uso: make dica c=j1" && exit 1)
+	@bash scripts/cenario.sh dica "$(c)"
+
+cenarios:    ## os chamados do dia a dia: abertos, resolvidos e as dicas vistas
+	@bash scripts/cenario.sh listar
+
+testar-trilha: ## (manutencao) aplica o gabarito de cada etapa e confere tudo
+	@bash scripts/esperar.sh
+	@$(DC) exec -T airflow python tests/testar_trilha.py $(args)
+
+testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA testa as solucoes
+	@bash scripts/esperar.sh
+	@rm -rf saida/solucoes; if [ -n "$(s)" ]; then mkdir -p saida/solucoes && cp -r "$(s)"/*.sql saida/solucoes/ 2>/dev/null || true; fi
+	@$(DC) exec -T airflow python tests/testar_cenarios.py $(if $(s),--solucoes saida/solucoes); r=$$?; rm -rf saida/solucoes; exit $$r

@@ -1,0 +1,42 @@
+# Integracao continua: a cada mudanca, o dbt constroi e TESTA os modelos.
+# A mudanca ruim nao chega a producao porque o build falha e o merge e barrado.
+name: carga-noturna-ci
+
+on:
+  pull_request:
+    paths:
+      - "dbt_project/**"
+      - "airflow_dags/**"
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sudoers
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: liga
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sudoers -d liga"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: sudoers
+      PGPASSWORD: password
+      PGDATABASE: liga
+      AMBIENTE: homolog
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "dbt-postgres==1.8.2"
+      - run: psql -h localhost -U sudoers -d liga -f carga/ddl/00_criar_bancos.sql
+        env:
+          PGPASSWORD: password
+      - run: python carga/gerar_fonte.py
+      - run: cd dbt_project && dbt build --profiles-dir . --target homolog

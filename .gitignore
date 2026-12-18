@@ -1,0 +1,28 @@
+.env
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# dbt
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+logs/
+
+# chamados do dia a dia: o estado e os arquivos do aluno
+.cenarios.json
+chamados/
+
+# trabalho local do aluno (a revisão da etapa 1)
+revisao/*.local.md
+
+# trabalho do aluno na trilha (os modelos ficam; o que o aluno escreve, não)
+revisao/revisao.md
+config/retentativas.json
+ci/promover.sh
+.github/workflows/ci.yml
+ops/slo.sql
+docs/runbook.md
+dbt_project/tests/
+dbt_project/models/marts/cenario_*.sql
+saida/

@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: loja
+    description: "O e-commerce da Liga: a origem transacional."
+    schema: loja
+    tables:
+      - name: clientes
+      - name: produtos
+      - name: pedidos
+      - name: itens

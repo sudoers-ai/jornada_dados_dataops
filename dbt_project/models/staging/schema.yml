@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_clientes
+    columns:
+      - name: id
+        tests: [not_null, unique]
+      - name: uf
+        tests:
+          - accepted_values:
+              values: ["SP", "MG", "RJ"]
+  - name: stg_produtos
+    columns:
+      - name: id
+        tests: [not_null, unique]
+  - name: stg_pedidos
+    columns:
+      - name: id
+        tests: [not_null, unique]
+      - name: id_cliente
+        tests:
+          - relationships:
+              to: ref('stg_clientes')
+              field: id
+  - name: stg_itens
+    columns:
+      - name: id
+        tests: [not_null, unique]
+      - name: id_pedido
+        tests:
+          - relationships:
+              to: ref('stg_pedidos')
+              field: id

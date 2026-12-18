@@ -1,0 +1,6 @@
+{
+  "_comentario": "Copie para config/retentativas.json e ajuste. Sem este arquivo, a carga não tenta de novo (retries=0).",
+  "retries": 0,
+  "espera_segundos": 30,
+  "espera_crescente": false
+}

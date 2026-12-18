@@ -1,0 +1,4 @@
+# Sempre LF: scripts .sh, .sql, .py e YAML rodam dentro de containers Linux,
+# mesmo quando o repositorio e clonado no Windows.
+* text=auto eol=lf
+*.png binary

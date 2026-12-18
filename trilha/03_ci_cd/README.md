@@ -1,0 +1,60 @@
+# 3️⃣ CI/CD: promover sem quebrar
+
+> ⬅️ [README principal](../../README.md) · Etapa 3 de 9
+
+| | |
+|---|---|
+| **Você constrói** | a esteira e o script de promoção |
+| **Tempo** | 30 minutos |
+
+## 🎯 Por que esta etapa existe
+
+A mudança ruim não pode chegar à produção. O jeito de garantir isso é ter um
+**portão**: a cada mudança, um robô constrói e **testa** os modelos; só passa
+quem fica verde. E a promoção vai de **desenvolvimento → homologação →
+produção**, cada um num schema próprio do mesmo banco (`dev`, `homolog`, `prod`).
+
+> 📺 **Para revisar** (opcional):
+>
+> - [DataOps](https://www.youtube.com/watch?v=yTZyATYkNj8)
+> - [Banco de dados e CI/CD: versionar a estrutura](https://www.youtube.com/watch?v=BvWvrZrSaNQ)
+
+## ✍️ Sua vez
+
+1. O script de promoção. Copie e complete (ou veja o gabarito):
+
+   ```bash
+   cp ci/promover.exemplo.sh ci/promover.sh && chmod +x ci/promover.sh
+   ```
+
+   Ele deve rodar `dbt build` no ambiente escolhido — o `build` roda os
+   modelos **e** os testes, então uma mudança que quebra um teste não promove.
+
+2. A esteira (GitHub Actions). Copie e complete:
+
+   ```bash
+   cp .github/workflows/ci.exemplo.yml .github/workflows/ci.yml
+   ```
+
+Os dois arquivos são seus (ficam fora do Git). Teste a promoção:
+
+```bash
+bash ci/promover.sh homolog
+```
+
+## ✔️ Confira a etapa 3
+
+```bash
+make conferir e=3
+```
+
+## ✅ Antes de seguir
+
+* [ ] Tenho `ci/promover.sh` com o portão de testes (`dbt build`)
+* [ ] Tenho `.github/workflows/ci.yml`
+* [ ] Entendi por que a mudança ruim não chega à produção
+* [ ] `make conferir e=3` termina com **Etapa 3 conferida**
+
+---
+
+# ➡️ Continue em [trilha/04_a_dag/README.md](../04_a_dag/README.md) — A DAG da carga noturna

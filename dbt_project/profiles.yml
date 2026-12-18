@@ -1,0 +1,33 @@
+# Tres ambientes, um por schema do mesmo Postgres. O ambiente vem da variavel
+# AMBIENTE (dev, homolog ou prod). E assim que o aluno "promove" a mudanca na
+# etapa de CI/CD, sem copiar dado de um banco para outro.
+liga_dataops:
+  target: "{{ env_var('AMBIENTE', 'prod') }}"
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('PGHOST', 'postgres') }}"
+      port: "{{ env_var('PGPORT', '5432') | int }}"
+      user: "{{ env_var('PGUSER', 'sudoers') }}"
+      password: "{{ env_var('PGPASSWORD', 'password') }}"
+      dbname: "{{ env_var('PGDATABASE', 'liga') }}"
+      schema: dev
+      threads: 2
+    homolog:
+      type: postgres
+      host: "{{ env_var('PGHOST', 'postgres') }}"
+      port: "{{ env_var('PGPORT', '5432') | int }}"
+      user: "{{ env_var('PGUSER', 'sudoers') }}"
+      password: "{{ env_var('PGPASSWORD', 'password') }}"
+      dbname: "{{ env_var('PGDATABASE', 'liga') }}"
+      schema: homolog
+      threads: 2
+    prod:
+      type: postgres
+      host: "{{ env_var('PGHOST', 'postgres') }}"
+      port: "{{ env_var('PGPORT', '5432') | int }}"
+      user: "{{ env_var('PGUSER', 'sudoers') }}"
+      password: "{{ env_var('PGPASSWORD', 'password') }}"
+      dbname: "{{ env_var('PGDATABASE', 'liga') }}"
+      schema: prod
+      threads: 2

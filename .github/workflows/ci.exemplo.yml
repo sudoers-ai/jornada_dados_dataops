@@ -1,0 +1,13 @@
+# Copie para .github/workflows/ci.yml e complete. A cada pull request,
+# a esteira deve construir e TESTAR os modelos do dbt, para a mudanca ruim
+# nao chegar a producao. Veja o gabarito em gabarito/ci.yml.
+name: carga-noturna-ci
+on:
+  pull_request:
+    paths: ["dbt_project/**", "airflow_dags/**"]
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # TODO: subir o Postgres, gerar a origem e rodar: dbt build

@@ -1,0 +1,63 @@
+# 2️⃣ Testes de dados: barrar o defeito
+
+> ⬅️ [README principal](../../README.md) · Etapa 2 de 9
+
+| | |
+|---|---|
+| **Você constrói** | dois testes de dados para a carga |
+| **Tempo** | 30 minutos |
+
+## 🎯 Por que esta etapa existe
+
+O Pai da Mentira não apaga o dado: ele o contamina. Um pedido com data no
+futuro, um dia que sumiu da gold — e o painel mostra um número que mente. Os
+**testes de dados** pegam isso antes de chegar à diretoria.
+
+O dbt já traz testes genéricos nos modelos (`not_null`, `unique`,
+`relationships`, `accepted_values` — veja `dbt_project/models/*/schema.yml`).
+Nesta etapa você escreve os **testes singulares**, os que valem para o negócio
+da Liga.
+
+> 📺 **Para revisar** (opcional):
+>
+> - [Qualidade em Dados](https://www.youtube.com/watch?v=FdxxQfWHMeQ)
+> - [Entendendo o dbt](https://www.youtube.com/watch?v=8FlTcSvS_gU) · [dbt](https://www.youtube.com/watch?v=EOar4HHU7wM)
+
+## ✍️ Sua vez
+
+Escreva (pelo menos) dois testes em `dbt_project/tests/` — a pasta é sua,
+fica fora do Git. Cada teste é um `SELECT` que **devolve as linhas ruins**: se
+voltar alguma, o teste falha.
+
+1. `sem_pedido_no_futuro.sql`: nenhum pedido pode ter data depois de 2026-08-30.
+2. `frescor_gold.sql`: a gold `fct_pedidos_dia` tem que ter os 30 dias de agosto.
+
+O padrão de um teste singular está no gabarito (`gabarito/tests/`).
+
+## 🧪 Experimente errar (recomendado)
+
+Insira um pedido no futuro e veja o teste pegá-lo:
+
+```bash
+make psql
+insert into loja.pedidos values (999999, 1, 'entregue', '2027-01-01 10:00');
+\q
+make dag d=2026-08-30     # a tarefa dbt_test fica vermelha
+delete from loja.pedidos where id = 999999;   # desfaça (make carregar também volta tudo)
+```
+
+## ✔️ Confira a etapa 2
+
+```bash
+make conferir e=2
+```
+
+## ✅ Antes de seguir
+
+* [ ] Escrevi dois testes de dados em `dbt_project/tests/`
+* [ ] Fiz o "experimente errar" e vi a tarefa `dbt_test` ficar vermelha
+* [ ] Os meus testes passam na origem boa (`make conferir e=2`)
+
+---
+
+# ➡️ Continue em [trilha/03_ci_cd/README.md](../03_ci_cd/README.md) — CI/CD

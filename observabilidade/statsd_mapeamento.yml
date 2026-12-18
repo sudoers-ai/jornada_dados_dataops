@@ -1,0 +1,31 @@
+# Traduz as metricas que o Airflow manda por statsd para o formato do Prometheus.
+# Baseado no mapeamento recomendado na documentacao do Airflow.
+mappings:
+  # quanto tempo a carga levou, quando terminou com sucesso
+  - match: "airflow.dagrun.duration.success.*"
+    name: "airflow_dagrun_duration_success_seconds"
+    labels:
+      dag: "$1"
+  # quanto tempo ate falhar
+  - match: "airflow.dagrun.duration.failed.*"
+    name: "airflow_dagrun_duration_failed_seconds"
+    labels:
+      dag: "$1"
+  # tarefas que falharam (contador): e o que acende o alerta da carga noturna
+  - match: "airflow.ti_failures"
+    name: "airflow_tarefas_falhas_total"
+    match_metric_type: counter
+  - match: "airflow.ti_successes"
+    name: "airflow_tarefas_sucesso_total"
+    match_metric_type: counter
+  # duracao de cada tarefa
+  - match: "airflow.dag.*.*.duration"
+    name: "airflow_tarefa_duracao_ms"
+    labels:
+      dag: "$1"
+      tarefa: "$2"
+  # tudo o mais, para nao perder metrica
+  - match: "."
+    match_type: regex
+    action: drop
+    name: "dropped"

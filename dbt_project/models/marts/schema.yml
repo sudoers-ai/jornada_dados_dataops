@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: dim_cliente
+    columns:
+      - name: id_cliente
+        tests: [not_null, unique]
+  - name: fct_pedidos_dia
+    description: "Pedidos por dia: a tabela gold do painel."
+    columns:
+      - name: dia
+        tests: [not_null, unique]
+      - name: n_pedidos
+        tests: [not_null]
+      - name: receita
+        tests: [not_null]

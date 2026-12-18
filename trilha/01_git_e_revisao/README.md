@@ -1,0 +1,58 @@
+# 1️⃣ Git e revisão: nada entra sem revisão
+
+> ⬅️ [README principal](../../README.md) · Etapa 1 de 9
+
+| | |
+|---|---|
+| **Você constrói** | a sua revisão da carga, num ramo próprio |
+| **Tempo** | 20 minutos |
+
+## 🎯 Por que esta etapa existe
+
+Às 8h o painel está vazio e ninguém sabe o que aconteceu. A primeira defesa
+contra isso não é ferramenta nenhuma: é **ninguém mexer na carga sozinho e
+direto no main**. Toda mudança vai num ramo, passa por uma revisão (a sua, com
+método, ou a de um colega) e só então entra.
+
+> 📺 **Para revisar** (opcional). O Git do dia a dia, em dois vídeos curtos:
+>
+> - [Git New Game](https://www.youtube.com/watch?v=FGNX5V7Ug-8)
+> - [Usando o repositório Git](https://www.youtube.com/watch?v=wpVAiUiqTFQ)
+
+## ✍️ Sua vez
+
+1. Crie um ramo de trabalho (não fique no `main`):
+
+   ```bash
+   git switch -c aula/carga-noturna
+   ```
+
+2. Copie o modelo da revisão e **preencha-o** — marque cada item com `[x]`
+   só depois de olhar de verdade:
+
+   ```bash
+   cp revisao/revisao.exemplo.md revisao/revisao.md
+   ```
+
+   O arquivo `revisao/revisao.md` é **seu** (fica fora do Git). É a sua resposta.
+
+## ✔️ Confira a etapa 1
+
+```bash
+make conferir e=1
+```
+
+A conferência passa quando você está num ramo de trabalho e a revisão está
+preenchida, sem nenhum item em aberto.
+
+> Travou? `make gabarito e=1` preenche a revisão e cria o ramo por você.
+
+## ✅ Antes de seguir
+
+* [ ] Estou num ramo de trabalho, não no main (`git branch` mostra `aula/carga-noturna`)
+* [ ] Preenchi `revisao/revisao.md` e entendi cada item que marquei
+* [ ] `make conferir e=1` termina com **Etapa 1 conferida**
+
+---
+
+# ➡️ Continue em [trilha/02_testes_de_dados/README.md](../02_testes_de_dados/README.md) — Testes de dados

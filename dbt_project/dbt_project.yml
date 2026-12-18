@@ -1,0 +1,17 @@
+name: liga_dataops
+version: "1.0.0"
+config-version: 2
+profile: liga_dataops
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  liga_dataops:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

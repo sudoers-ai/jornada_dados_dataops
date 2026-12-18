@@ -1,0 +1,142 @@
+# ==========================================================================
+# Liga Sudoers - DataOps, CI/CD, Orquestracao e Confiabilidade (DE 12)
+#
+#   postgres        a origem (schema loja) e o destino do dbt (schemas
+#                   dev/homolog/prod), mais o banco de metadados do Airflow
+#   airflow         o orquestrador (standalone: scheduler + webserver), com
+#                   o dbt instalado dentro. E aqui que a carga noturna roda
+#   statsd          recebe as metricas do Airflow e as expoe para o Prometheus
+#   prometheus      guarda as metricas e dispara os alertas (observabilidade)
+#   grafana         o painel da plataforma
+#
+# Repositorio AUTOCONTIDO: nao depende de nenhum outro repo no ar.
+# As portas so ficam visiveis na sua maquina (127.0.0.1).
+# Laboratorio enxuto: LocalExecutor, sem Celery nem Redis. Cabe em 8 GB.
+# ==========================================================================
+name: jornada_dados_dataops
+
+x-airflow-comum: &airflow-comum
+  build: ./ferramentas
+  image: jornada_dados_dataops/airflow
+  environment: &airflow-env
+    TZ: America/Sao_Paulo
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://sudoers:password@postgres:5432/airflow
+    AIRFLOW__CORE__FERNET_KEY: "zp8kAz3-8kqFQn1n7y3mS6b1oY6c0i1Vd2fWcC0a2bE="
+    AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "True"
+    AIRFLOW__WEBSERVER__SECRET_KEY: "dataops-liga-sudoers"
+    AIRFLOW__SCHEDULER__STANDALONE_DAG_PROCESSOR: "False"
+    # metricas (etapa 7): o Airflow manda tudo para o statsd-exporter
+    AIRFLOW__METRICS__STATSD_ON: "True"
+    AIRFLOW__METRICS__STATSD_HOST: statsd
+    AIRFLOW__METRICS__STATSD_PORT: "9125"
+    AIRFLOW__METRICS__STATSD_PREFIX: airflow
+    # a origem e o destino do dbt (o mesmo Postgres, outro banco)
+    PGHOST: postgres
+    PGPORT: "5432"
+    PGUSER: sudoers
+    PGPASSWORD: password
+    PGDATABASE: liga
+    DBT_PROFILES_DIR: /opt/dataops/dbt_project
+    AMBIENTE: "${AMBIENTE:-prod}"
+  volumes:
+    - ./:/opt/dataops
+    - airflow_logs:/opt/airflow/logs
+  working_dir: /opt/dataops
+
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: dataops_postgres
+    environment:
+      TZ: America/Sao_Paulo
+      POSTGRES_USER: sudoers
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: liga
+    ports:
+      - "127.0.0.1:${PORTA_POSTGRES:-9641}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./carga/ddl/00_criar_bancos.sql:/docker-entrypoint-initdb.d/00_criar_bancos.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sudoers -d liga"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [ops_net]
+
+  airflow:
+    <<: *airflow-comum
+    container_name: dataops_airflow
+    # roda como root para poder gravar no repositorio montado e no volume de logs
+    user: "root"
+    command: ["bash", "/opt/dataops/ferramentas/entrada.sh"]
+    ports:
+      - "127.0.0.1:${PORTA_AIRFLOW:-9640}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 90s
+    networks: [ops_net]
+
+  statsd:
+    image: prom/statsd-exporter:v0.26.1
+    container_name: dataops_statsd
+    command:
+      - "--statsd.mapping-config=/etc/statsd/mapeamento.yml"
+      - "--statsd.listen-udp=:9125"
+      - "--web.listen-address=:9102"
+    ports:
+      - "127.0.0.1:${PORTA_STATSD:-9644}:9102"
+    volumes:
+      - ./observabilidade/statsd_mapeamento.yml:/etc/statsd/mapeamento.yml:ro
+    networks: [ops_net]
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: dataops_prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=2d"
+    ports:
+      - "127.0.0.1:${PORTA_PROMETHEUS:-9642}:9090"
+    volumes:
+      - ./observabilidade/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observabilidade/alertas.yml:/etc/prometheus/alertas.yml:ro
+    networks: [ops_net]
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: dataops_grafana
+    environment:
+      TZ: America/Sao_Paulo
+      GF_SECURITY_ADMIN_USER: sudoers
+      GF_SECURITY_ADMIN_PASSWORD: password
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: dark
+    ports:
+      - "127.0.0.1:${PORTA_GRAFANA:-9643}:3000"
+    volumes:
+      - ./observabilidade/grafana/provisionamento:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks: [ops_net]
+
+networks:
+  ops_net:
+    name: jornada_dados_dataops_net
+
+volumes:
+  pgdata:
+  airflow_logs:
+  grafana_data:

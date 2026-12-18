@@ -1,0 +1,49 @@
+# 8️⃣ Frescor e SLO
+
+> ⬅️ [README principal](../../README.md) · Etapa 8 de 9
+
+| | |
+|---|---|
+| **Você constrói** | a meta de frescor com o negócio |
+| **Tempo** | 20 minutos |
+
+## 🎯 Por que esta etapa existe
+
+"O painel tem que estar pronto até as 8h, com todos os dias de agosto." Isso é
+um **SLO**: uma meta de frescor acordada com o negócio. A carga grava o frescor
+(`ops.frescor`: quando a gold foi atualizada e quantas linhas tem), e uma
+consulta de SLO diz se a meta foi cumprida — e a **violação aparece** quando
+não foi.
+
+> 📺 **Para revisar** (opcional): [Data Observability: métricas, linhagem e ferramentas](https://www.youtube.com/watch?v=tRf2_bHggu8)
+
+## ✍️ Sua vez
+
+Escreva a consulta de SLO. Copie o modelo e complete (ou veja o gabarito):
+
+```bash
+cp ops/slo.exemplo.sql ops/slo.sql
+```
+
+Ela deve devolver a última atualização, quantos dias a gold tem e se está
+**dentro do SLO** ou em **violação**. Rode:
+
+```bash
+make sql f=ops/slo.sql
+```
+
+## ✔️ Confira a etapa 8
+
+```bash
+make conferir e=8
+```
+
+## ✅ Antes de seguir
+
+* [ ] A carga gravou o frescor da gold em `ops.frescor`
+* [ ] Escrevi `ops/slo.sql`, que mostra se o SLO foi cumprido
+* [ ] `make conferir e=8` termina com **Etapa 8 conferida**
+
+---
+
+# ➡️ Continue em [trilha/09_o_incidente/README.md](../09_o_incidente/README.md) — O incidente e o runbook

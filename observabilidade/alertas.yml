@@ -1,0 +1,22 @@
+# Os alertas da carga noturna. O da etapa 7 (e o do chamado j1) e o primeiro:
+# quando uma tarefa da carga falha, o alerta "CargaNoturnaFalhou" acende -
+# em vez de ninguem ficar sabendo ate as 8h.
+groups:
+  - name: carga_noturna
+    rules:
+      - alert: CargaNoturnaFalhou
+        expr: increase(airflow_tarefas_falhas_total[10m]) > 0
+        for: 0m
+        labels:
+          severidade: critica
+        annotations:
+          resumo: "A carga noturna teve tarefa com falha nos ultimos 10 minutos"
+          acao: "Veja a tarefa vermelha no Airflow e siga docs/runbook.md"
+      - alert: CargaNoturnaSemSucesso
+        expr: increase(airflow_tarefas_sucesso_total[2h]) == 0
+        for: 0m
+        labels:
+          severidade: aviso
+        annotations:
+          resumo: "Nenhuma tarefa concluiu com sucesso nas ultimas 2 horas"
+          acao: "A carga rodou? Veja make status e o scheduler do Airflow"
