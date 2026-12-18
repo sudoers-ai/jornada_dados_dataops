@@ -16,7 +16,7 @@
 name: jornada_dados_dataops
 
 x-airflow-comum: &airflow-comum
-  image: ghcr.io/sudoers-ai/liga-airflow:${FAMILIA}
+  image: ghcr.io/sudoers-ai/liga-airflow:${FAMILIA:-2027.1}
   environment: &airflow-env
     TZ: America/Sao_Paulo
     PYTHONPATH: /opt/dataops
@@ -72,7 +72,7 @@ services:
 
   airflow:
     <<: *airflow-comum
-    image: ghcr.io/sudoers-ai/liga-airflow:${FAMILIA}
+    image: ghcr.io/sudoers-ai/liga-airflow:${FAMILIA:-2027.1}
     container_name: dataops_airflow
     # roda como root para poder gravar no repositorio montado e no volume de logs
     user: "root"
