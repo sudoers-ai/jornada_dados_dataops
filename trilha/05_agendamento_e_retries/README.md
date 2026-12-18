@@ -14,7 +14,11 @@ alguém. A **falha passageira não pode acordar ninguém**: a tarefa tenta de
 novo, esperando um pouco mais a cada vez (*exponential backoff*). A carga é
 agendada para as **6h** (`0 6 * * *`), antes das 8h.
 
-> 📺 **Para revisar** (opcional): [Introdução ao Airflow](https://www.youtube.com/watch?v=teOaGidr4a8)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Aula 20 - Introdução ao Airflow](https://www.youtube.com/watch?v=teOaGidr4a8)
+<!-- videos:fim -->
 
 ## ✍️ Sua vez
 

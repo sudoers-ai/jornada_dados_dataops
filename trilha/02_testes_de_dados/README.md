@@ -18,10 +18,13 @@ O dbt já traz testes genéricos nos modelos (`not_null`, `unique`,
 Nesta etapa você escreve os **testes singulares**, os que valem para o negócio
 da Liga.
 
-> 📺 **Para revisar** (opcional):
->
-> - [Qualidade em Dados](https://www.youtube.com/watch?v=FdxxQfWHMeQ)
-> - [Entendendo o dbt](https://www.youtube.com/watch?v=8FlTcSvS_gU) · [dbt](https://www.youtube.com/watch?v=EOar4HHU7wM)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Aula 01 - Qualidade em Dados](https://www.youtube.com/watch?v=FdxxQfWHMeQ)
+- [Aula 19 - Entendendo DBT](https://www.youtube.com/watch?v=8FlTcSvS_gU)
+- [Aula 14 - DBT](https://www.youtube.com/watch?v=EOar4HHU7wM)
+<!-- videos:fim -->
 
 ## ✍️ Sua vez
 

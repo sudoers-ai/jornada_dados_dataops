@@ -146,6 +146,7 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 testar-docs: ## (prova) coerencia dos .md e sentinela da familia de imagens
 	@python3 tests/conferir_docs.py
 	@python3 checar_familia.py .
+	@$(MAKE) --no-print-directory conferir-videos
 
 testar-sem-solucao: subir ## (prova) a trilha fecha com gabarito e os chamados reprovam sem solucao + docs
 	@bash scripts/esperar.sh

@@ -14,11 +14,13 @@ observabilidade resolve isso: o Airflow manda **métricas** para o Prometheus,
 o Grafana mostra o **painel da plataforma**, e um **alerta** dispara quando uma
 tarefa falha — antes das 8h, em vez de alguém descobrir no susto.
 
-> 📺 **Para revisar** (opcional):
->
-> - [Confiabilidade, monitoramento e observabilidade](https://www.youtube.com/watch?v=UJb3nFhQ34s)
-> - [Os 3 pilares: logs, métricas e traces](https://www.youtube.com/watch?v=6j0YqUpngEA)
-> - [Prometheus x Datadog x Zabbix x New Relic](https://www.youtube.com/watch?v=lCC64iXoq74)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [DBRE com PostgreSQL | Aula 03 – Confiabilidade, monitoramento e observabilidade](https://www.youtube.com/watch?v=UJb3nFhQ34s)
+- [DBRE com PostgreSQL | Aula 36 – Arquitetura de observabilidade e 3 pilares: logs, métricas e traces](https://www.youtube.com/watch?v=6j0YqUpngEA)
+- [DBRE com PostgreSQL | Aula 38 – Zabbix x New Relic x Datadog x Prometheus: comparação e integração](https://www.youtube.com/watch?v=lCC64iXoq74)
+<!-- videos:fim -->
 
 ## ✍️ Sua vez
 

@@ -14,10 +14,12 @@ contra isso não é ferramenta nenhuma: é **ninguém mexer na carga sozinho e
 direto no main**. Toda mudança vai num ramo, passa por uma revisão (a sua, com
 método, ou a de um colega) e só então entra.
 
-> 📺 **Para revisar** (opcional). O Git do dia a dia, em dois vídeos curtos:
->
-> - [Git New Game](https://www.youtube.com/watch?v=FGNX5V7Ug-8)
-> - [Usando o repositório Git](https://www.youtube.com/watch?v=wpVAiUiqTFQ)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Aula 02 -  Git New Game](https://www.youtube.com/watch?v=FGNX5V7Ug-8)
+- [Aula 02  - Usando o repositório Git](https://www.youtube.com/watch?v=wpVAiUiqTFQ)
+<!-- videos:fim -->
 
 ## ✍️ Sua vez
 

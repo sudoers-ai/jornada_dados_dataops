@@ -15,7 +15,11 @@ um **SLO**: uma meta de frescor acordada com o negócio. A carga grava o frescor
 consulta de SLO diz se a meta foi cumprida — e a **violação aparece** quando
 não foi.
 
-> 📺 **Para revisar** (opcional): [Data Observability: métricas, linhagem e ferramentas](https://www.youtube.com/watch?v=tRf2_bHggu8)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [DBRE com PostgreSQL | Aula 39 – Data Observability: métricas, linhagem e ferramentas](https://www.youtube.com/watch?v=tRf2_bHggu8)
+<!-- videos:fim -->
 
 ## ✍️ Sua vez
 

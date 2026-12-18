@@ -18,10 +18,13 @@ garante que nenhum passo rode antes da hora. A carga da Liga é a
 aguardar_fonte → dbt_staging → dbt_marts → dbt_test → checar_frescor → fim
 ```
 
-> 📺 **Para revisar** (opcional):
->
-> - [Introdução ao Airflow](https://www.youtube.com/watch?v=teOaGidr4a8) · [Airflow](https://www.youtube.com/watch?v=PjfHY-EWuZs)
-> - [Ferramentas para pipelines: Airflow, NiFi e StreamSets](https://www.youtube.com/watch?v=qBBiMEYIW4k)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Aula 20 - Introdução ao Airflow](https://www.youtube.com/watch?v=teOaGidr4a8)
+- [Aula 16 - Airflow](https://www.youtube.com/watch?v=PjfHY-EWuZs)
+- [Ferramentas para Pipelines - Airflow, Nifi e Streamsets](https://www.youtube.com/watch?v=qBBiMEYIW4k)
+<!-- videos:fim -->
 
 ## ✍️ Sua vez
 

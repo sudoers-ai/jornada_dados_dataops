@@ -14,7 +14,11 @@ preciso **reprocessar o passado**. O *backfill* refaz um período — e o
 resultado tem que ser **igual ao da carga diária**. É isso que a gold
 incremental por dia garante: cada dia é refeito isolado.
 
-> 📺 **Para revisar** (opcional): [Introdução ao Airflow](https://www.youtube.com/watch?v=teOaGidr4a8)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Aula 20 - Introdução ao Airflow](https://www.youtube.com/watch?v=teOaGidr4a8)
+<!-- videos:fim -->
 
 ## ✍️ Sua vez
 

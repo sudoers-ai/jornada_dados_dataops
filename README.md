@@ -85,6 +85,18 @@ Comece pela [etapa 1](trilha/01_git_e_revisao/README.md).
 
 > 📺 Para abrir o assunto (opcional): [DataOps](https://www.youtube.com/watch?v=yTZyATYkNj8) · [Introdução ao Airflow](https://www.youtube.com/watch?v=teOaGidr4a8) · [Entendendo o dbt](https://www.youtube.com/watch?v=8FlTcSvS_gU)
 
+<!-- videos:inicio apoio -->
+## 📚 Material de apoio
+
+Cortes rápidos que ajudam no dia a dia.
+
+**Confiabilidade, qualidade e versionamento**
+
+- [Governança de Machine Learning importa!](https://www.youtube.com/shorts/tRqdzuiGugA)
+- [A importância do versionamento de dados](https://www.youtube.com/shorts/kWVAAT_fgEs)
+- [Qualidade de Dados  Negócio Define, Você Executa!](https://www.youtube.com/shorts/Hg0D4-jEIWA)
+<!-- videos:fim apoio -->
+
 ## 🔎 Conferir e destravar
 
 ```bash

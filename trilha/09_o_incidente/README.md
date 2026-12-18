@@ -14,7 +14,11 @@ você tem que voltar ao normal **com calma e com método** — seguindo um
 **runbook**. A IA ajuda a achar a causa a partir do log, mas **a sugestão é
 conferida**: a IA não decide sozinha.
 
-> 📺 **Para revisar** (opcional): [Observabilidade na prática: acessos anormais de madrugada](https://www.youtube.com/watch?v=dyolaeOgOP8)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [DBRE com PostgreSQL | Aula 40 – Observabilidade na prática: acessos anormais de madrugada no JBoss](https://www.youtube.com/watch?v=dyolaeOgOP8)
+<!-- videos:fim -->
 
 ## ✍️ Sua vez
 
