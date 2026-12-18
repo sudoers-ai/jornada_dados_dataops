@@ -29,7 +29,7 @@ ETAPAS = {
     3: ("CI/CD: promover sem quebrar", "trilha/03_ci_cd"),
     4: ("A DAG da carga noturna", "trilha/04_a_dag"),
     5: ("Agendamento e retentativas", "trilha/05_agendamento_e_retries"),
-    6: ("Backfill de 30 dias", "trilha/06_backfill"),
+    6: ("Backfill de 31 dias", "trilha/06_backfill"),
     7: ("Logs, metricas e alertas", "trilha/07_observabilidade"),
     8: ("Frescor e SLO", "trilha/08_frescor_e_slo"),
     9: ("O incidente e o runbook", "trilha/09_o_incidente"),

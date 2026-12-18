@@ -6,7 +6,7 @@ A carga noturna da Liga: da origem (schema loja) ate a gold que o painel le.
 
 - Agendada para as 6h (antes das 8h, quando o painel precisa estar pronto).
 - Retentativas com espera crescente: uma falha passageira nao acorda ninguem.
-- O dbt_marts recebe o dia da execucao (ds); por isso o backfill de 30 dias
+- O dbt_marts recebe o dia da execucao (ds); por isso o backfill de 31 dias
   da o mesmo resultado da carga diaria.
 """
 import datetime as dt
