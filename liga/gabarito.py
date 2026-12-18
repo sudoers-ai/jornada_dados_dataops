@@ -55,7 +55,7 @@ def aplicar(e):
     elif e == 5:
         _cp("retentativas.json", "config/retentativas.json")
     elif e == 6:
-        for d in range(1, 31):
+        for d in range(1, 32):
             if not _carga("2026-08-%02d" % d):
                 return False
     elif e == 7:

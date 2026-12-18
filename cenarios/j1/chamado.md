@@ -1,6 +1,6 @@
 # A carga falhou, e ninguém foi avisado
 
-**De:** Rafa, do time de Compras
+**De:** Paulo, da Logística
 
 > Oi! O time novo me pediu um **ranking de produtos por receita** e eu
 > adicionei o modelo `cenario_j1` na carga. Só que hoje de manhã o painel não

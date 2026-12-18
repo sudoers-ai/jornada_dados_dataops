@@ -1,6 +1,6 @@
 # "Refaça só os três dias que vieram errados"
 
-**De:** Nina, da Plataforma de Dados
+**De:** Mariana, da Plataforma de Dados
 
 > Deu problema na carga de **10 a 12 de agosto** e pediram para refazer **só** esses
 > três dias. Montei o `cenario_s3` com a receita e o número de pedidos por dia no

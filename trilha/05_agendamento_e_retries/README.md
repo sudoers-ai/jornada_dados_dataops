@@ -48,4 +48,4 @@ make conferir e=5
 
 ---
 
-# ➡️ Continue em [trilha/06_backfill/README.md](../06_backfill/README.md) — Backfill de 30 dias
+# ➡️ Continue em [trilha/06_backfill/README.md](../06_backfill/README.md) — Backfill de 31 dias

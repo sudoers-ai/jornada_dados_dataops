@@ -15,9 +15,9 @@ n as (
 )
 select v.ok, v.texto
 from n, lateral (values
-    (1, linhas = 30,
-        case when linhas = 30 then 'uma linha por dia (30 dias de agosto)'
-             else format('%s linhas, e deveriam ser 30', linhas) end),
+    (1, linhas = 31,
+        case when linhas = 31 then 'uma linha por dia (31 dias de agosto)'
+             else format('%s linhas, e deveriam ser 31', linhas) end),
     (2, ent_dif = 0,
         case when ent_dif = 0 then 'o número de entregues por dia bate'
              else format('%s dia(s) com os entregues errados', ent_dif) end),

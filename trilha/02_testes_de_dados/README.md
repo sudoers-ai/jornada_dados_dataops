@@ -29,8 +29,8 @@ Escreva (pelo menos) dois testes em `dbt_project/tests/` — a pasta é sua,
 fica fora do Git. Cada teste é um `SELECT` que **devolve as linhas ruins**: se
 voltar alguma, o teste falha.
 
-1. `sem_pedido_no_futuro.sql`: nenhum pedido pode ter data depois de 2026-08-30.
-2. `frescor_gold.sql`: a gold `fct_pedidos_dia` tem que ter os 30 dias de agosto.
+1. `sem_pedido_no_futuro.sql`: nenhum pedido pode ter data depois de 2026-08-31.
+2. `frescor_gold.sql`: a gold `fct_pedidos_dia` tem que ter os 31 dias de agosto.
 
 O padrão de um teste singular está no gabarito (`gabarito/tests/`).
 

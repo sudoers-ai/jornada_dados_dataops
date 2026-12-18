@@ -45,7 +45,7 @@ make conferir e=4
 
 * [ ] Abri o Airflow e vi a DAG `carga_noturna` com a ordem das tarefas
 * [ ] Rodei `make dag d=2026-08-30` e a carga terminou verde
-* [ ] A gold `prod.fct_pedidos_dia` tem os 30 dias de agosto
+* [ ] A gold `prod.fct_pedidos_dia` tem os 31 dias de agosto
 * [ ] `make conferir e=4` termina com **Etapa 4 conferida**
 
 ---

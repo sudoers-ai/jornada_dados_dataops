@@ -24,7 +24,7 @@ Marque cada item **só depois de ver a evidência**. `make status` mostra onde v
 * [ ] `make conferir e=3`
 
 ### 4) A DAG
-* [ ] Rodei `make dag d=2026-08-30` e a gold tem os 30 dias
+* [ ] Rodei `make dag d=2026-08-30` e a gold tem os 31 dias
 * [ ] `make conferir e=4`
 
 ### 5) Retentativas

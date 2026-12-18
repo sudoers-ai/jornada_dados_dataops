@@ -1,11 +1,11 @@
 # O ticket médio por estado está estranho
 
-**De:** Dani, do Comercial
+**De:** Eduardo, da Diretoria Comercial
 
 > Montei o `cenario_j2` para ver o **ticket médio por estado** (receita
-> dividida pelo número de pedidos). Mas os valores vieram baixíssimos, tipo
-> R$ 40 de ticket médio, e eu sei que não é isso. Em SP, MG e RJ deu tudo
-> errado. O que aconteceu?
+> dividida pelo número de pedidos). Mas os valores vieram baixos demais, tipo
+> R$ 6 mil de ticket médio, e eu sei que é bem mais que isso. Em SP, MG e RJ deu
+> tudo errado. O que aconteceu?
 
 **Está resolvido quando:** há uma linha por UF (SP, MG, RJ), com o número de
 pedidos e o ticket médio certos (receita ÷ número de pedidos).

@@ -125,7 +125,7 @@ def dropar(c):
 def guarda():
     """A origem (schema loja) nao pode mudar: o chamado se resolve no modelo."""
     falhas = []
-    esperado = {"loja.pedidos": 1830, "loja.clientes": 200, "loja.produtos": 40}
+    esperado = {"loja.pedidos": 865, "loja.clientes": 500, "loja.produtos": 200}
     con = conexao()
     try:
         cur = con.cursor()

@@ -1,6 +1,6 @@
 # O deploy de sexta quebrou a carga noturna
 
-**De:** Sofia, da Controladoria
+**De:** Rafaela, da Controladoria
 
 > O Júlio entregou o painel de **receita por categoria** na sexta, antes de sair
 > de férias, e jurou que testou. Mas a carga da madrugada falhou: a tarefa

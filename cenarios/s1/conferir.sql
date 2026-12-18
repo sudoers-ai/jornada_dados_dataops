@@ -26,9 +26,9 @@ n as (
 )
 select v.ok, v.texto
 from n, lateral (values
-    (1, linhas = 30,
-        case when linhas = 30 then 'uma linha por dia (30 dias)'
-             else format('%s linhas, e deveriam ser 30', linhas) end),
+    (1, linhas = 31,
+        case when linhas = 31 then 'uma linha por dia (31 dias)'
+             else format('%s linhas, e deveriam ser 31', linhas) end),
     (2, caiu = 0,
         case when caiu = 0 then 'o número de recorrentes nunca cai de um dia para o outro'
              else format('%s dia(s) em que o número de recorrentes diminuiu (está fixo no total do mês?)', caiu) end),
