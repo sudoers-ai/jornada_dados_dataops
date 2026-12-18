@@ -68,9 +68,9 @@ def main():
         rodar("abrir", "0")
         if cenarios.guarda():
             falhou("-", "a origem (schema loja) não está carregada: rode make carregar")
-        tem = [c for c in cenarios.existentes() if c[0] == "j"]
+        tem = cenarios.existentes()
         if not tem:
-            falhou("-", "nenhum chamado Júnior em cenarios/")
+            falhou("-", "nenhum chamado em cenarios/")
         for c in tem:
             t = cenarios.ler(c, "chamado.md")
             if not re.search(r"^\*\*De:\*\*", t, re.M) or not t.startswith("# "):

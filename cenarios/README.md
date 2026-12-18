@@ -37,6 +37,34 @@ depois de corrigido.
 * **O repositório não sabe de moedas.** O relógio e as moedas são da Jornada.
 * **Sem solução aqui:** o repositório é público. As soluções ficam num lugar privado.
 
+## Os nove chamados
+
+Três por nível, no mesmo motor (um modelo do dbt com defeito).
+
+**🟢 Júnior** — um ajuste pontual.
+
+| | O chamado | O defeito |
+|---|---|---|
+| `j1` | a carga falhou, e ninguém foi avisado | soma `valor_total`, coluna que não existe: o dbt não constrói |
+| `j2` | o ticket médio por estado está estranho | o join com itens multiplica, e o `count(*)` conta itens, não pedidos |
+| `j3` | pedidos entregues por estado não batem | falta o filtro `status = 'entregue'` |
+
+**🟡 Pleno** — pede reestruturar a consulta.
+
+| | O chamado | O defeito |
+|---|---|---|
+| `p1` | o deploy de sexta quebrou a carga noturna | agrupa por `categoria` sem juntar `stg_produtos`: não constrói |
+| `p2` | o painel zerou os cancelamentos | um `where status = 'entregue'` zera o `filter` dos cancelados |
+| `p3` | a média móvel da receita não bate | a janela pega 7 dias anteriores e deixa o dia atual de fora |
+
+**🔴 Sênior** — janela, ponto no tempo e bordas.
+
+| | O chamado | O defeito |
+|---|---|---|
+| `s1` | quantos clientes já eram recorrentes a cada dia? | conta o total do mês e repete em todo dia (falta o ponto no tempo) |
+| `s2` | o monitor de volume está contando errado | janela por dia do calendário no lugar das 24h deslizantes |
+| `s3` | refaça só os três dias que vieram errados | `between` por data-hora derruba o último dia do período |
+
 ## Testar
 
 ```bash
