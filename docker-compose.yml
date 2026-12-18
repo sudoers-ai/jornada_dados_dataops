@@ -20,6 +20,8 @@ x-airflow-comum: &airflow-comum
   environment: &airflow-env
     TZ: America/Sao_Paulo
     PYTHONPATH: /opt/dataops
+    # as DAGs do curso moram no repositorio montado (./ -> /opt/dataops)
+    AIRFLOW__CORE__DAGS_FOLDER: /opt/dataops/airflow_dags
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__CORE__LOAD_EXAMPLES: "False"
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
