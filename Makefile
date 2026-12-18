@@ -148,7 +148,15 @@ testar-docs: ## (prova) coerencia dos .md e sentinela da familia de imagens
 	@python3 checar_familia.py .
 	@$(MAKE) --no-print-directory conferir-videos
 
-testar-sem-solucao: subir ## (prova) a trilha fecha com gabarito e os chamados reprovam sem solucao + docs
+testar-sem-solucao: ## (prova) a trilha fecha com gabarito e os chamados reprovam sem solucao + docs
+	@[ "$$CI" = "true" ] || [ "$$SIM" = "1" ] || { \
+	  echo ""; \
+	  echo "  Este teste apaga o seu trabalho: esvazia os schemas dev, homolog, prod e ops do banco"; \
+	  echo "  e remove revisao/revisao.md, config/retentativas.json, ci/promover.sh, .github/workflows/ci.yml,"; \
+	  echo "  ops/slo.sql, docs/runbook.md e dbt_project/tests/."; \
+	  echo "  Para rodar mesmo assim: SIM=1 make testar-sem-solucao"; \
+	  echo ""; exit 1; }
+	@$(MAKE) --no-print-directory subir
 	@bash scripts/esperar.sh
 	@$(DC) exec -T airflow python tests/testar_trilha.py
 	@$(DC) exec -T airflow python tests/testar_cenarios.py
