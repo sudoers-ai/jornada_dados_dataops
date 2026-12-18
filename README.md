@@ -1,4 +1,5 @@
 # 🌙 DataOps, CI/CD, Orquestração e Confiabilidade — Liga Sudoers
+<!-- JORNADA_NOME: pendente -->
 
 > Disciplina **DE 12** da Jornada de Dados. Um laboratório **autocontido**, 100% Docker:
 > tudo roda na sua máquina, com os dados da Liga Sudoers.
@@ -107,9 +108,9 @@ Como são feitos: [cenarios/README.md](cenarios/README.md).
 
 ## 🪙 A Liga
 
-Você trabalha para a Liga Sudoers e ganha 🪙 moedas da Liga por hora. As moedas são do
-jogo (não valem dinheiro e não mudam a nota) e são contadas no app da Jornada, não aqui.
-Este repositório não sabe de moedas: ele só confere o seu trabalho.
+Você trabalha para a Liga Sudoers e ganha 🪙 tokens de conhecimento por hora. Os tokens são do
+jogo (não valem dinheiro e não mudam a nota) e são contados no app da Jornada, não aqui.
+Este repositório não sabe de tokens: ele só confere o seu trabalho.
 
 ## 🆘 Deu errado?
 

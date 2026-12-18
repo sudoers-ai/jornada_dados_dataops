@@ -22,7 +22,7 @@ Ao conferir, o motor primeiro roda o dbt no modelo novo: se ele quebra, o
 chamado continua em aberto (a "carga" ainda falha). Se o dbt passa, o
 conferir.sql diz se os numeros batem.
 
-O repositorio nao sabe de moedas: o relogio e as moedas sao do app (Jornada).
+O repositorio nao sabe de tokens: o relogio e os tokens de conhecimento sao do app (Jornada).
 O estado fica em .cenarios.json (fora do git).
 """
 import datetime
