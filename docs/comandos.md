@@ -7,7 +7,7 @@ Nada aqui é mágica: cada `make` é um atalho para comandos `docker`.
 | Comando | O que faz |
 |---|---|
 | `make verificar` | confere Docker, portas e memória (só lê) |
-| `make subir` | `docker compose up -d --build` e carrega a origem |
+| `make subir` | `docker compose up -d` e carrega a origem |
 | `make status` | os serviços e o resumo de cada etapa |
 | `make conferir e=N` | confere a etapa N (0 a 9), item por item |
 | `make conferir c=j1` | confere um chamado do dia a dia |
