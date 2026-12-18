@@ -60,9 +60,9 @@ subir: .liga.lock liga-aviso  ## sobe os servicos e carrega a origem na primeira
 	@$(DC) exec -T airflow bash carga/carregar.sh
 	@echo ""
 	@echo "  Tudo no ar."
-	@echo "  Airflow:    http://localhost:${PORTA_AIRFLOW:-9640}   (usuario sudoers / senha password)"
-	@echo "  Grafana:    http://localhost:${PORTA_GRAFANA:-9643}"
-	@echo "  Prometheus: http://localhost:${PORTA_PROMETHEUS:-9642}"
+	@echo "  Airflow:    http://localhost:$${PORTA_AIRFLOW:-9640}   (usuario sudoers / senha password)"
+	@echo "  Grafana:    http://localhost:$${PORTA_GRAFANA:-9643}"
+	@echo "  Prometheus: http://localhost:$${PORTA_PROMETHEUS:-9642}"
 	@echo "  Primeira vez? Continue em trilha/01_git_e_revisao/README.md"
 	@echo "  Voltando?     make status mostra onde voce parou"
 	@echo ""
