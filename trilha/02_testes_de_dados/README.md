@@ -24,6 +24,7 @@ da Liga.
 - [Aula 01 - Qualidade em Dados](https://www.youtube.com/watch?v=FdxxQfWHMeQ)
 - [Aula 19 - Entendendo DBT](https://www.youtube.com/watch?v=8FlTcSvS_gU)
 - [Aula 14 - DBT](https://www.youtube.com/watch?v=EOar4HHU7wM)
+- [Qualidade de Dados  Negócio Define, Você Executa!](https://www.youtube.com/shorts/Hg0D4-jEIWA) — corte rápido
 <!-- videos:fim -->
 
 ## ✍️ Sua vez

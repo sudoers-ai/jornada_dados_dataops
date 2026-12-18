@@ -146,3 +146,14 @@ Este repositório não sabe de tokens: ele só confere o seu trabalho.
 - `make status` e `make diagnostico` mostram o estado.
 - `make logs s=airflow` segue os logs de um serviço.
 - Veja o [FAQ](docs/faq.md). Para recomeçar do zero: `make limpar` e `make subir`.
+
+<!-- videos:inicio aprofundar -->
+## Para aprofundar
+
+Aulas e artigos mais longos, para quem quer ir além da trilha.
+
+**Transformar dado em informação**
+
+- [Capítulo 05 — A Indústria da Transformação: Do Petróleo ao SQL](https://medium.com/@aquino.vale/cap%C3%ADtulo-05-a-ind%C3%BAstria-da-transforma%C3%A7%C3%A3o-do-petr%C3%B3leo-ao-sql-fce91374c7b0) — artigo
+- [Transformando dados em informação](https://medium.com/@aquino.vale/transformando-dados-em-informa%C3%A7%C3%A3o-393c8cb8298d) — artigo
+<!-- videos:fim aprofundar -->

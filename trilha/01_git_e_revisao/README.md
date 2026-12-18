@@ -19,6 +19,7 @@ método, ou a de um colega) e só então entra.
 
 - [Aula 02 -  Git New Game](https://www.youtube.com/watch?v=FGNX5V7Ug-8)
 - [Aula 02  - Usando o repositório Git](https://www.youtube.com/watch?v=wpVAiUiqTFQ)
+- [A importância do versionamento de dados](https://www.youtube.com/shorts/kWVAAT_fgEs) — corte rápido
 <!-- videos:fim -->
 
 ## ✍️ Sua vez
