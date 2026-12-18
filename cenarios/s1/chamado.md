@@ -7,7 +7,7 @@
 > `cenario_s1` me dá um número, mas ele é o **mesmo em todos os dias**: parece o
 > total do mês inteiro repetido. Eu queria ver a curva subindo ao longo do mês.
 
-**Está resolvido quando:** há uma linha por dia (os 30 dias), e `n_recorrentes`
+**Está resolvido quando:** há uma linha por dia (os 31 dias), e `n_recorrentes`
 conta os clientes que já tinham 3 pedidos ou mais **até aquele dia** — um número
 que não diminui de um dia para o outro e termina no total do mês.
 

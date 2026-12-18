@@ -1,6 +1,6 @@
 # Quantos pedidos entregues vieram de SP? o número não bate
 
-**De:** Léo, da Operação
+**De:** Paulo, da Logística
 
 > Pedi um `cenario_j3` com os **pedidos entregues por estado** em agosto, para
 > planejar a logística. Mas o número de SP ficou maior que o total de pedidos de

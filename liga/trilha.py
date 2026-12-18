@@ -29,7 +29,7 @@ ETAPAS = {
     3: ("CI/CD: promover sem quebrar", "trilha/03_ci_cd"),
     4: ("A DAG da carga noturna", "trilha/04_a_dag"),
     5: ("Agendamento e retentativas", "trilha/05_agendamento_e_retries"),
-    6: ("Backfill de 30 dias", "trilha/06_backfill"),
+    6: ("Backfill de 31 dias", "trilha/06_backfill"),
     7: ("Logs, metricas e alertas", "trilha/07_observabilidade"),
     8: ("Frescor e SLO", "trilha/08_frescor_e_slo"),
     9: ("O incidente e o runbook", "trilha/09_o_incidente"),
@@ -76,7 +76,7 @@ def verificar_e0(estados):
             n = contar("loja.pedidos")
         except Exception:                          # noqa: BLE001
             n = None
-        itens.append(item(n == 1830, "a origem está carregada (1.830 pedidos em loja.pedidos)",
+        itens.append(item(n == 865, "a origem está carregada (865 pedidos de agosto em loja.pedidos)",
                           "a origem não está carregada (make carregar): loja.pedidos tem %s" % n))
     return itens
 
@@ -152,11 +152,11 @@ def verificar_e4(estados):
                           "a DAG tem erro de import: %s" % saida.strip()[-200:]))
     ok_gold = tabela_existe(_gold())
     itens.append(item(ok_gold, "a gold %s existe (a DAG rodou)" % _gold(),
-                      "a gold %s não existe; rode a carga: make dag d=2026-08-30" % _gold()))
+                      "a gold %s não existe; rode a carga: make dag d=2026-08-31" % _gold()))
     if ok_gold:
         n = contar(_gold())
-        itens.append(item(n == 30, "a gold tem os 30 dias de agosto",
-                          "a gold tem %s dia(s), e deveria ter 30" % n))
+        itens.append(item(n == 31, "a gold tem os 31 dias de agosto",
+                          "a gold tem %s dia(s), e deveria ter 31" % n))
     return itens
 
 
@@ -187,12 +187,12 @@ def verificar_e6(estados):
     if not tabela_existe(gold):
         return [item(False, "", "a gold %s não existe; faça a etapa 4 primeiro" % gold)]
     n = contar(gold)
-    itens.append(item(n == 30, "o backfill refez os 30 dias de agosto",
-                      "a gold tem %s dia(s); rode: make backfill de=2026-08-01 ate=2026-08-30" % n))
+    itens.append(item(n == 31, "o backfill refez os 31 dias de agosto",
+                      "a gold tem %s dia(s); rode: make backfill de=2026-08-01 ate=2026-08-31" % n))
     # o total do backfill tem que bater com a conta direta na origem
     total_gold = valor("SELECT coalesce(sum(n_pedidos),0) FROM %s" % gold)
     total_fonte = valor("SELECT count(*) FROM loja.pedidos "
-                        "WHERE criado_em::date BETWEEN '2026-08-01' AND '2026-08-30'")
+                        "WHERE criado_em::date BETWEEN '2026-08-01' AND '2026-08-31'")
     itens.append(item(total_gold == total_fonte,
                       "o total do backfill bate com a origem (%s pedidos)" % total_fonte,
                       "o total da gold (%s) não bate com a origem (%s)" % (total_gold, total_fonte)))

@@ -1,13 +1,13 @@
 # O painel zerou os cancelamentos
 
-**De:** Marina, da Operação
+**De:** Paulo, da Logística
 
 > Uso o `cenario_p2` para acompanhar, por dia, quantos pedidos foram **entregues**
 > e quantos foram **cancelados**. Desde ontem a coluna de cancelados está zerada
 > em todos os dias — e eu sei que teve cancelamento. Os entregues parecem certos.
 > Ficou parecendo que ninguém cancela nada.
 
-**Está resolvido quando:** há uma linha por dia (os 30 dias de agosto), com o
+**Está resolvido quando:** há uma linha por dia (os 31 dias de agosto), com o
 número de pedidos **entregues** e **cancelados** certo em cada dia.
 
 ## Como resolver

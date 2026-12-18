@@ -13,10 +13,28 @@ DC    := docker compose
 
 $(shell [ -f .env ] || cp .env.example .env 2>/dev/null)
 -include .env
+export PORTA_POSTGRES
+
+# ---- familia de imagens e momento dos dados (peca comum: liga.mk) ----
+# O core dos dados e o MOMENTO v1-padrao-2026-09: o mes de agosto/2026 do
+# universo canonico (semente 42, md5 c3dfeabc) e a fonte da origem (schema
+# loja); a extensao do pipeline (o status de cada pedido) roda por cima, sem
+# alterar o momento. Por isso restaurar-momento recarrega a origem e
+# conferir-momento confere as contagens-ancora de agosto.
+LIGA_SERVICO_BANCO := postgres
+LIGA_VOLUME_BANCO  := pgdata
+LIGA_DB_USER       := sudoers
+LIGA_DB_NAME       := liga
+# o momento instalado: gravado em ops.momento pela carga
+LIGA_CMD_MOMENTO   := $(DC) exec -T postgres psql -tAqX -U sudoers -d liga -c "SELECT momento FROM ops.momento LIMIT 1"
+# confere as contagens-ancora de agosto na origem (erro => reprova)
+LIGA_CMD_CONFERIR  := $(DC) exec -T postgres psql -v ON_ERROR_STOP=1 -tAqX -U sudoers -d liga -c "SELECT 1/(CASE WHEN (SELECT count(*) FROM loja.pedidos)=865 AND (SELECT count(*) FROM loja.clientes)=500 AND (SELECT count(*) FROM loja.produtos)=200 THEN 1 ELSE 0 END)"
+include liga.mk
 
 .PHONY: ajuda verificar subir carregar status derruba limpar logs diagnostico \
         conferir gabarito dag backfill incidente psql sql cenario dica cenarios \
-        testar-trilha testar-cenarios
+        testar-trilha testar-cenarios testar-docs testar-sem-solucao testar-com-solucao \
+        restaurar-momento
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -35,16 +53,16 @@ ajuda:  ## mostra esta ajuda
 verificar:   ## confere Docker, portas e memoria ANTES de subir
 	@bash scripts/verificar.sh
 
-subir:       ## sobe os servicos e carrega a origem na primeira vez
-	$(DC) up -d --build
+subir: .liga.lock liga-aviso  ## sobe os servicos e carrega a origem na primeira vez
+	$(DC) up -d
 	@echo "aguardando o Postgres e o Airflow ficarem prontos (pode levar 1 a 2 min)..."
 	@bash scripts/esperar.sh
 	@$(DC) exec -T airflow bash carga/carregar.sh
 	@echo ""
 	@echo "  Tudo no ar."
-	@echo "  Airflow:    http://localhost:${PORTA_AIRFLOW:-9640}   (usuario sudoers / senha password)"
-	@echo "  Grafana:    http://localhost:${PORTA_GRAFANA:-9643}"
-	@echo "  Prometheus: http://localhost:${PORTA_PROMETHEUS:-9642}"
+	@echo "  Airflow:    http://localhost:$${PORTA_AIRFLOW:-9640}   (usuario sudoers / senha password)"
+	@echo "  Grafana:    http://localhost:$${PORTA_GRAFANA:-9643}"
+	@echo "  Prometheus: http://localhost:$${PORTA_PROMETHEUS:-9642}"
 	@echo "  Primeira vez? Continue em trilha/01_git_e_revisao/README.md"
 	@echo "  Voltando?     make status mostra onde voce parou"
 	@echo ""
@@ -88,8 +106,8 @@ backfill:    ## refaz um periodo (make backfill de=2026-08-01 ate=2026-08-30)
 	@$(DC) exec -T airflow bash -c 'd="$(de)"; while [[ "$$d" < "$(ate)" || "$$d" == "$(ate)" ]]; do airflow dags test carga_noturna "$$d" || exit 1; d=$$(date -I -d "$$d + 1 day"); done'
 
 incidente:   ## simula um incidente: a gold some (siga docs/runbook.md para voltar)
-	@docker exec -i dataops_postgres psql -U sudoers -d liga -c "DROP TABLE IF EXISTS ${AMBIENTE:-prod}.fct_pedidos_dia CASCADE" >/dev/null
-	@echo "  Incidente: a gold ${AMBIENTE:-prod}.fct_pedidos_dia sumiu. O painel ficou vazio."
+	@docker exec -i dataops_postgres psql -U sudoers -d liga -c "DROP TABLE IF EXISTS $${AMBIENTE:-prod}.fct_pedidos_dia CASCADE" >/dev/null
+	@echo "  Incidente: a gold $${AMBIENTE:-prod}.fct_pedidos_dia sumiu. O painel ficou vazio."
 	@echo "  Siga o runbook (docs/runbook.md) para recuperar a carga."
 
 # ---------------------------------------------------------------- provas
@@ -123,3 +141,45 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 	@bash scripts/esperar.sh
 	@rm -rf saida/solucoes; if [ -n "$(s)" ]; then mkdir -p saida/solucoes && cp -r "$(s)"/*.sql saida/solucoes/ 2>/dev/null || true; fi
 	@$(DC) exec -T airflow python tests/testar_cenarios.py $(if $(s),--solucoes saida/solucoes); r=$$?; rm -rf saida/solucoes; exit $$r
+
+# ------------------------------------------------- provas publicas (sem solucao)
+testar-docs: ## (prova) coerencia dos .md e sentinela da familia de imagens
+	@python3 tests/conferir_docs.py
+	@python3 checar_familia.py .
+	@$(MAKE) --no-print-directory conferir-videos
+
+testar-sem-solucao: ## (prova) a trilha fecha com gabarito e os chamados reprovam sem solucao + docs
+	@[ "$$CI" = "true" ] || [ "$$SIM" = "1" ] || { \
+	  echo ""; \
+	  echo "  Este teste apaga o seu trabalho: esvazia os schemas dev, homolog, prod e ops do banco"; \
+	  echo "  e remove revisao/revisao.md, config/retentativas.json, ci/promover.sh, .github/workflows/ci.yml,"; \
+	  echo "  ops/slo.sql, docs/runbook.md e dbt_project/tests/."; \
+	  echo "  Para rodar mesmo assim: SIM=1 make testar-sem-solucao"; \
+	  echo ""; exit 1; }
+	@$(MAKE) --no-print-directory subir
+	@bash scripts/esperar.sh
+	@$(DC) exec -T airflow python tests/testar_trilha.py
+	@$(DC) exec -T airflow python tests/testar_cenarios.py
+	@$(MAKE) --no-print-directory testar-docs
+
+testar-com-solucao: subir ## (prova, repo privado) aplica SOLUCOES=pasta: solucoes aprovam, erradas reprovam
+	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=caminho/da/pasta" && exit 1)
+	@test -d "$(SOLUCOES)" || { echo "  A pasta das solucoes nao existe: $(SOLUCOES)"; exit 1; }
+	@bash scripts/esperar.sh
+	@$(DC) exec -T airflow python tests/testar_trilha.py
+	@rm -rf saida/solucoes; mkdir -p saida/solucoes; cp -r "$(SOLUCOES)"/*.sql saida/solucoes/ 2>/dev/null || true
+	@$(DC) exec -T airflow python tests/testar_cenarios.py --solucoes saida/solucoes; r=$$?; rm -rf saida/solucoes; exit $$r
+
+# ---- restaurar-momento do dataops: recarga GERATIVA da origem (= momento) ----
+# Sobrescreve o alvo generico do liga.mk: a origem (schema loja) vem do mes de
+# agosto do momento, reproduzido por carga/carregar.sh, e nao de uma imagem.
+restaurar-momento:
+	@if [ "$(SIM)" != "1" ]; then \
+	  echo "  Isto APAGA o banco e recarrega o momento $(MOMENTO)."; \
+	  printf "  Para confirmar, digite SIM: "; read r; \
+	  [ "$$r" = "SIM" ] || { echo "  Cancelado."; exit 1; }; \
+	fi
+	@$(DC) up -d
+	@bash scripts/esperar.sh
+	@$(DC) exec -T airflow bash carga/carregar.sh
+	@echo "  Momento $(MOMENTO) recarregado (origem do mes de agosto)."

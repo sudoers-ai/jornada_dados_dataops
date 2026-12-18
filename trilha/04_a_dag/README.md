@@ -18,10 +18,13 @@ garante que nenhum passo rode antes da hora. A carga da Liga é a
 aguardar_fonte → dbt_staging → dbt_marts → dbt_test → checar_frescor → fim
 ```
 
-> 📺 **Para revisar** (opcional):
->
-> - [Introdução ao Airflow](https://www.youtube.com/watch?v=teOaGidr4a8) · [Airflow](https://www.youtube.com/watch?v=PjfHY-EWuZs)
-> - [Ferramentas para pipelines: Airflow, NiFi e StreamSets](https://www.youtube.com/watch?v=qBBiMEYIW4k)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Aula 20 - Introdução ao Airflow](https://www.youtube.com/watch?v=teOaGidr4a8)
+- [Aula 16 - Airflow](https://www.youtube.com/watch?v=PjfHY-EWuZs)
+- [Ferramentas para Pipelines - Airflow, Nifi e Streamsets](https://www.youtube.com/watch?v=qBBiMEYIW4k)
+<!-- videos:fim -->
 
 ## ✍️ Sua vez
 
@@ -45,7 +48,7 @@ make conferir e=4
 
 * [ ] Abri o Airflow e vi a DAG `carga_noturna` com a ordem das tarefas
 * [ ] Rodei `make dag d=2026-08-30` e a carga terminou verde
-* [ ] A gold `prod.fct_pedidos_dia` tem os 30 dias de agosto
+* [ ] A gold `prod.fct_pedidos_dia` tem os 31 dias de agosto
 * [ ] `make conferir e=4` termina com **Etapa 4 conferida**
 
 ---

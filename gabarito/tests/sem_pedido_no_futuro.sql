@@ -2,4 +2,4 @@
 -- (a janela da Liga é fixa). Se este SELECT devolver linhas, o teste falha.
 select dia
 from {{ ref('stg_pedidos') }}
-where dia > '2026-08-30'
+where dia > '2026-08-31'

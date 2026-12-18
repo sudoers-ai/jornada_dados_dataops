@@ -16,7 +16,7 @@
 ## Recuperar
 1. Corrija a causa (um modelo quebrado, uma coluna que mudou na origem).
 2. Rode a carga do dia de novo: `make dag d=2026-08-30`.
-3. Se faltam vários dias, refaça o período: `make backfill de=2026-08-01 ate=2026-08-30`.
+3. Se faltam vários dias, refaça o período: `make backfill de=2026-08-01 ate=2026-08-31`.
 4. Confirme o frescor e o SLO: `make conferir e=8`.
 
 ## Depois (revisão sem culpados)

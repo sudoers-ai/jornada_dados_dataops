@@ -1,0 +1,5 @@
+# Versao da familia de imagens e do momento de dados da Liga Sudoers.
+# Versionado: todo aluno, em qualquer maquina, usa exatamente as mesmas
+# imagens e os mesmos numeros. So troca com "make atualizar".
+FAMILIA=2027.1
+MOMENTO=v1-padrao-2026-09

@@ -16,10 +16,12 @@
 name: jornada_dados_dataops
 
 x-airflow-comum: &airflow-comum
-  build: ./ferramentas
-  image: jornada_dados_dataops/airflow
+  image: ghcr.io/sudoers-ai/liga-airflow:${FAMILIA:-2027.1}
   environment: &airflow-env
     TZ: America/Sao_Paulo
+    PYTHONPATH: /opt/dataops
+    # as DAGs do curso moram no repositorio montado (./ -> /opt/dataops)
+    AIRFLOW__CORE__DAGS_FOLDER: /opt/dataops/airflow_dags
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__CORE__LOAD_EXAMPLES: "False"
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
@@ -49,7 +51,7 @@ x-airflow-comum: &airflow-comum
 services:
 
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
     container_name: dataops_postgres
     environment:
       TZ: America/Sao_Paulo
@@ -70,6 +72,7 @@ services:
 
   airflow:
     <<: *airflow-comum
+    image: ghcr.io/sudoers-ai/liga-airflow:${FAMILIA:-2027.1}
     container_name: dataops_airflow
     # roda como root para poder gravar no repositorio montado e no volume de logs
     user: "root"
@@ -101,7 +104,7 @@ services:
     networks: [ops_net]
 
   prometheus:
-    image: prom/prometheus:v2.54.1
+    image: prom/prometheus:v3.1.0
     container_name: dataops_prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
@@ -114,7 +117,7 @@ services:
     networks: [ops_net]
 
   grafana:
-    image: grafana/grafana:11.2.0
+    image: grafana/grafana:11.4.0
     container_name: dataops_grafana
     environment:
       TZ: America/Sao_Paulo

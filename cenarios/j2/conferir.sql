@@ -1,7 +1,7 @@
 with ref as (
     select c.uf,
            count(distinct p.id)                                           as pedidos,
-           (sum(i.valor) / count(distinct p.id))::numeric(14,2)           as ticket
+           (sum(i.quantidade * i.preco_unitario) / count(distinct p.id))::numeric(14,2) as ticket
     from loja.pedidos p
     join loja.clientes c on c.id = p.id_cliente
     join loja.itens i on i.id_pedido = p.id

@@ -14,10 +14,12 @@ A mudança ruim não pode chegar à produção. O jeito de garantir isso é ter 
 quem fica verde. E a promoção vai de **desenvolvimento → homologação →
 produção**, cada um num schema próprio do mesmo banco (`dev`, `homolog`, `prod`).
 
-> 📺 **Para revisar** (opcional):
->
-> - [DataOps](https://www.youtube.com/watch?v=yTZyATYkNj8)
-> - [Banco de dados e CI/CD: versionar a estrutura](https://www.youtube.com/watch?v=BvWvrZrSaNQ)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Aula 21 - DataOps](https://www.youtube.com/watch?v=yTZyATYkNj8)
+- [DBRE com PostgreSQL | Aula 64 – Banco de dados e CI/CD: versionar a estrutura](https://www.youtube.com/watch?v=BvWvrZrSaNQ)
+<!-- videos:fim -->
 
 ## ✍️ Sua vez
 

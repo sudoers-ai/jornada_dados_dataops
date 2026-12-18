@@ -46,6 +46,7 @@ def aplicar(e):
     elif e == 2:
         for n in os.listdir(os.path.join(GAB, "tests")):
             _cp(os.path.join("tests", n), os.path.join("dbt_project", "tests", n))
+        _carga("2026-08-30")
     elif e == 3:
         _cp("promover.sh", "ci/promover.sh")
         os.chmod(os.path.join(RAIZ, "ci/promover.sh"), 0o755)
@@ -55,7 +56,7 @@ def aplicar(e):
     elif e == 5:
         _cp("retentativas.json", "config/retentativas.json")
     elif e == 6:
-        for d in range(1, 31):
+        for d in range(1, 32):
             if not _carga("2026-08-%02d" % d):
                 return False
     elif e == 7:

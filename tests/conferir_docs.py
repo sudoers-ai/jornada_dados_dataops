@@ -56,6 +56,11 @@ for arq in MD:
 
 # 2 e 3. comandos make -----------------------------------------------------
 alvos_make = set(re.findall(r"^([a-zA-Z0-9_-]+):", ler("Makefile"), re.M))
+# Alvos que chegam do liga.mk comum (familia de imagens da Liga):
+alvos_make |= {"instalar", "atualizar", "restaurar-momento",
+               "conferir-momento", "liga-momento-instalado"}
+if os.path.exists(os.path.join(RAIZ, "liga.mk")):
+    alvos_make |= set(re.findall(r"^([a-zA-Z0-9_-]+):", ler("liga.mk"), re.M))
 chamados = set(p for p in os.listdir(os.path.join(RAIZ, "cenarios"))
                if os.path.isdir(os.path.join(RAIZ, "cenarios", p)))
 n_make = 0

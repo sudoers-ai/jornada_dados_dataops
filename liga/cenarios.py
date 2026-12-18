@@ -69,6 +69,8 @@ def tabela(c):
 def para_terminal(md):
     linhas = []
     for l in md.strip().splitlines():
+        if re.match(r"^\s*<!--.*-->\s*$", l):  # marcador HTML (ex.: dos videos): so o GitHub mostra
+            continue
         if l.startswith("# "):
             l = N + l[2:].strip() + F
         elif l.startswith("## "):
@@ -125,7 +127,7 @@ def dropar(c):
 def guarda():
     """A origem (schema loja) nao pode mudar: o chamado se resolve no modelo."""
     falhas = []
-    esperado = {"loja.pedidos": 1830, "loja.clientes": 200, "loja.produtos": 40}
+    esperado = {"loja.pedidos": 865, "loja.clientes": 500, "loja.produtos": 200}
     con = conexao()
     try:
         cur = con.cursor()

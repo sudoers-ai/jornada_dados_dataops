@@ -18,10 +18,14 @@ O dbt já traz testes genéricos nos modelos (`not_null`, `unique`,
 Nesta etapa você escreve os **testes singulares**, os que valem para o negócio
 da Liga.
 
-> 📺 **Para revisar** (opcional):
->
-> - [Qualidade em Dados](https://www.youtube.com/watch?v=FdxxQfWHMeQ)
-> - [Entendendo o dbt](https://www.youtube.com/watch?v=8FlTcSvS_gU) · [dbt](https://www.youtube.com/watch?v=EOar4HHU7wM)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Aula 01 - Qualidade em Dados](https://www.youtube.com/watch?v=FdxxQfWHMeQ)
+- [Aula 19 - Entendendo DBT](https://www.youtube.com/watch?v=8FlTcSvS_gU)
+- [Aula 14 - DBT](https://www.youtube.com/watch?v=EOar4HHU7wM)
+- [Qualidade de Dados  Negócio Define, Você Executa!](https://www.youtube.com/shorts/Hg0D4-jEIWA) — corte rápido
+<!-- videos:fim -->
 
 ## ✍️ Sua vez
 
@@ -29,8 +33,8 @@ Escreva (pelo menos) dois testes em `dbt_project/tests/` — a pasta é sua,
 fica fora do Git. Cada teste é um `SELECT` que **devolve as linhas ruins**: se
 voltar alguma, o teste falha.
 
-1. `sem_pedido_no_futuro.sql`: nenhum pedido pode ter data depois de 2026-08-30.
-2. `frescor_gold.sql`: a gold `fct_pedidos_dia` tem que ter os 30 dias de agosto.
+1. `sem_pedido_no_futuro.sql`: nenhum pedido pode ter data depois de 2026-08-31.
+2. `frescor_gold.sql`: a gold `fct_pedidos_dia` tem que ter os 31 dias de agosto.
 
 O padrão de um teste singular está no gabarito (`gabarito/tests/`).
 

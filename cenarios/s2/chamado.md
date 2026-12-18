@@ -1,6 +1,6 @@
 # O monitor de volume está contando errado
 
-**De:** Igor, de Confiabilidade
+**De:** Mariana, da Plataforma de Dados
 
 > O `cenario_s2` me diz, para cada pedido, **quantos pedidos entraram na janela de
 > 24 horas** que termina nele (ele incluído) — é o que alimenta o alerta de pico de
