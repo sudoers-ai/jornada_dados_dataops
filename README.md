@@ -1,5 +1,6 @@
 # 🌙 DataOps, CI/CD, Orquestração e Confiabilidade — Liga Sudoers
-<!-- JORNADA_NOME: pendente -->
+> 🗺️ **Na Jornada, este curso é «A carga que falhou calada».** Você constrói a carga noturna e tudo o que faz dormir tranquilo: testes, esteira, alertas, meta de frescor e um runbook para o incidente.
+> Veja onde ele fica no [Mapa da Jornada](https://sudoers-ai.github.io/#/mapa/jornada_dados_dataops) e [como a Jornada funciona](https://sudoers-ai.github.io/#/como).
 
 > Disciplina **DE 12** da Jornada de Dados. Um laboratório **autocontido**, 100% Docker:
 > tudo roda na sua máquina, com os dados da Liga Sudoers.
