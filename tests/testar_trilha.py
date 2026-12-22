@@ -9,9 +9,9 @@ Prova as conferencias da trilha, do zero:
 
 Precisa do laboratorio no ar (Postgres, Airflow, Prometheus e Grafana). Comeca
 limpando os schemas do dbt, recarregando a origem e removendo os arquivos de
-trabalho; na prova privada, ao fim, remove o que o gabarito gerou e volta para
-o ramo original. A etapa 7 so reprova com o laboratorio novo: o Prometheus
-guarda as metricas de cargas anteriores.
+trabalho; na prova privada, ao fim, remove o que o gabarito gerou, volta para o
+ramo original e tira o ramo que a etapa 1 criou. A etapa 7 so reprova sem
+metricas de cargas anteriores (o make testar-sem-solucao as zera).
 """
 import os
 import shutil
@@ -138,12 +138,38 @@ def carga_vermelha_termina():
     return True
 
 
+# o ramo que o gabarito da etapa 1 cria (ou em que entra, se ja existir)
+RAMO_DA_PROVA = "aula/carga-noturna"
+
+
+def tem_ramo_da_prova():
+    return git("rev-parse", "--verify", "--quiet", "refs/heads/" + RAMO_DA_PROVA)[0] == 0
+
+
+def tirar_sobra_do_ramo():
+    """Um ramo que sobrou levaria a prova para codigo velho. So sai o que nao tem
+    commit proprio (`branch -d`); com trabalho nele, a prova nao comeca."""
+    if not tem_ramo_da_prova():
+        return True
+    if git("merge-base", "--is-ancestor", RAMO_DA_PROVA, "HEAD")[0] == 0:
+        return git("branch", "-d", RAMO_DA_PROVA)[0] == 0
+    print("%s❌ O ramo %s tem commits que não estão aqui, e a prova entraria nele: junte ou "
+          "renomeie antes.%s" % (R, RAMO_DA_PROVA, F))
+    return False
+
+
 def main():
     so = "--so-reprova" in sys.argv
     if not so:
         from liga import gabarito  # so existe na prova privada
     cod, ramo = git("rev-parse", "--abbrev-ref", "HEAD")
     ramo = ramo if cod == 0 else ""
+    # so do main (ou sem ramo) a prova cria o ramo da etapa 1, e so ai ela o tira
+    cria_ramo = not so and ramo in ("main", "master", "HEAD")
+    if cria_ramo and not tirar_sobra_do_ramo():
+        return 1
+    # sem ramo (como num CI), volta para o commit
+    volta = ["--detach", git("rev-parse", "HEAD")[1]] if ramo == "HEAD" else [ramo]
     print("Limpando os schemas do dbt e recarregando a origem...")
     limpar()
     estados = {s: "healthy" for s in ("postgres", "airflow", "prometheus", "grafana")}
@@ -170,8 +196,10 @@ def main():
         t = os.path.join(RAIZ, "dbt_project", "tests")
         if os.path.isdir(t):
             shutil.rmtree(t)
-        if ramo and ramo not in ("HEAD", ""):
-            git("switch", ramo)
+        if ramo:
+            git("switch", *volta)
+        if cria_ramo and tem_ramo_da_prova():
+            git("branch", "-d", RAMO_DA_PROVA)
     if furos:
         print("%s❌ %d prova(s) das conferências da trilha falharam.%s" % (R, furos, F))
         return 1
