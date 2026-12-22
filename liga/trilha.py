@@ -148,7 +148,9 @@ def verificar_e3(estados):
                           "a promoção tem portão de testes (dbt test/build)",
                           "a promoção precisa rodar os testes antes de promover (dbt test)"))
     if existe(".github/workflows/ci.yml"):
-        itens.append(item(roda_os_testes(".github/workflows/ci.yml"),
+        chama = re.search(r"(\bbash\s+(\./)?|\./)ci/promover\.sh\b", sem_comentarios(".github/workflows/ci.yml", "#"))
+        portao = chama and existe("ci/promover.sh") and roda_os_testes("ci/promover.sh")
+        itens.append(item(portao or roda_os_testes(".github/workflows/ci.yml"),
                           "a esteira roda os testes (dbt test/build)",
                           "a esteira ainda não roda os testes: ponha o dbt build em .github/workflows/ci.yml"))
     return itens

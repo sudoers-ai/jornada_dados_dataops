@@ -53,6 +53,14 @@ NAO_PODE = {
     8: [("modelo sem completar", {"ops/slo.sql": "ops/slo.exemplo.sql"})],
     9: [("modelo sem completar", {"docs/runbook.md": "docs/runbook.exemplo.md"})],
 }
+# o que tem que passar, mesmo escrito diferente do gabarito: (nome, {destino: texto})
+_PROMOVE = 'DBT=/opt/dbt-venv/bin/dbt\n"$DBT" build --profiles-dir .\n'
+PODE = {
+    3: [('dbt numa variável ("$DBT" build)', {"ci/promover.sh": _PROMOVE,
+                                             ".github/workflows/ci.yml": '- run: "$DBT" build\n'}),
+        ("esteira que chama bash ci/promover.sh", {"ci/promover.sh": _PROMOVE,
+                                                   ".github/workflows/ci.yml": "- run: bash ci/promover.sh homolog\n"})],
+}
 QUEBRADO = os.path.join(RAIZ, "dbt_project", "models", "marts", "cenario_trava.sql")
 
 
@@ -71,6 +79,21 @@ def reprova_sem_fazer(e, estados):
             ok = False
         else:
             print("%s✅%s etapa %d reprova: %s" % (V, F, e, nome))
+    return ok
+
+
+def passa_quando_faz(e, estados):
+    ok = True
+    for nome, arquivos in PODE.get(e, []):
+        for destino, conteudo in arquivos.items():
+            os.makedirs(os.path.dirname(os.path.join(RAIZ, destino)), exist_ok=True)
+            with open(os.path.join(RAIZ, destino), "w", encoding="utf-8") as fh:
+                fh.write(conteudo)
+        if trilha.conferir_silencioso(e, estados):
+            print("%s✅%s etapa %d passa com: %s" % (V, F, e, nome))
+        else:
+            print("%s❌ Etapa %d reprovou: %s.%s" % (R, e, nome, F))
+            ok = False
     return ok
 
 
@@ -102,6 +125,7 @@ def main():
     try:
         for e in trilha.CONTAM:
             furos += not reprova_sem_fazer(e, estados)
+            furos += not passa_quando_faz(e, estados)
             if not gabarito.aplicar(e):
                 print("%s❌ Gabarito da etapa %d falhou.%s" % (R, e, F))
                 return 1
@@ -121,7 +145,7 @@ def main():
         if ramo and ramo not in ("HEAD", ""):
             git("switch", ramo)
     if furos:
-        print("%s❌ %d conferência(s) da trilha deixaram passar o que não podia.%s" % (R, furos, F))
+        print("%s❌ %d prova(s) das conferências da trilha falharam.%s" % (R, furos, F))
         return 1
     print("%s✅ Trilha inteira aplicada e conferida (etapas 1 a 9).%s" % (V, F))
     return 0

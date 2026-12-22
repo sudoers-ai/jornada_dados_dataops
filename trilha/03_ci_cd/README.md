@@ -54,7 +54,7 @@ make conferir e=3
 ## ✅ Antes de seguir
 
 * [ ] Tenho `ci/promover.sh` com o portão de testes (`dbt build`)
-* [ ] Tenho `.github/workflows/ci.yml`
+* [ ] Tenho `.github/workflows/ci.yml` rodando o `dbt build` (direto ou chamando o `ci/promover.sh`)
 * [ ] Entendi por que a mudança ruim não chega à produção
 * [ ] `make conferir e=3` termina com **Etapa 3 conferida**
 
