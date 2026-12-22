@@ -19,6 +19,8 @@ banco.R = banco.V = banco.F = ""
 banco.conexao = None
 banco.rodar = lambda comando, timeout=600: (0, "main")
 banco.git = lambda *args: (0, "main")
+banco.RAIZ = banco.A = banco.C = banco.N = ""
+banco.valor = banco.ambiente = None
 trilha = types.ModuleType("liga.trilha")
 trilha.CONTAM = [1, 2]
 trilha.ETAPAS = {1: ("Git e revisao", None), 2: ("Testes de dados", None)}
@@ -53,7 +55,11 @@ def rodar(etapas):
 with open(os.path.join(AQUI, "testar_trilha.py"), encoding="utf-8") as fh:
     textos = [n.value for n in ast.walk(ast.parse(fh.read()))
               if isinstance(n, ast.Constant) and isinstance(n.value, str)]
-entrega = [t for t in textos if re.search(r"""(?i)\bdbt\}?["']?(\s+--?[\w-]+)*\s+(build|test)\b""", t)]
+# a mesma expressao que a etapa 3 usa (o "trilha" acima e um duble)
+spec = importlib.util.spec_from_file_location("trilha_real", os.path.join(AQUI, "..", "liga", "trilha.py"))
+real = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(real)
+entrega = [t for t in textos if real.RODA_TESTES.search(t)]
 assert not entrega, "tests/testar_trilha.py traz texto que passa a etapa 3 (%d trecho(s))" % len(entrega)
 
 # o modelo que o aluno copia para a etapa 3 tambem e publico: a dica dele nao

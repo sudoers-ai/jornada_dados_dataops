@@ -69,9 +69,34 @@ def sem_comentarios(rel, marca):
     return "\n".join(l for l in texto(rel).splitlines() if not l.lstrip().startswith(marca))
 
 
+def comandos(rel):
+    """Sem os comentarios e com a linha quebrada por barra invertida emendada."""
+    return re.sub(r"\\\r?\n[ \t]*", " ", sem_comentarios(rel, "#"))
+
+
+# opcoes globais do dbt que levam um valor: o que vem depois delas nao e subcomando
+_OPCAO_COM_VALOR = (r"(?:-t|--(?:target|profile|state|defer-state|indirect-selection|log-level|"
+                    r"log-level-file|log-format|log-format-file|log-path|log-file-max-bytes|"
+                    r"printer-width|warn-error-options|partial-parse-file-path))")
+_VALOR = r"""(?:"[^"\n]*"|'[^'\n]*'|\$\{\{[^}\n]*\}\}|[^\s"';&|]+)"""
+RODA_TESTES = re.compile(
+    r"""(?i)\bdbt\}?["']?(?:\s+(?:%s(?:=|\s+)%s|(?!%s(?![\w-]))--?[\w-]+(?:=%s)?))*\s+(build|test)\b"""
+    % (_OPCAO_COM_VALOR, _VALOR, _OPCAO_COM_VALOR, _VALOR))
+
+# o caminho do script de promocao: relativo, absoluto ou a partir de uma variavel
+_SCRIPT = (r"""["']?(?:(?:\.\.?/)+|\$\{\{[^}\n]*\}\}["']?/|(?=[$~/])[^\s;&|]*/)?"""
+           r"""ci/promover\.sh(?:["'](?![\w./,-])|(?![\w./,"'-]))""")
+# chamado por um shell (menos -n, que so le), ou o proprio script no lugar de um comando
+_CHAMA = re.compile(
+    r"(?<![\w.-])(?:bash|sh)(?:\s+(?:-(?![a-zA-Z]*n)[a-zA-Z]*o\s+\w+|-(?![a-zA-Z]*n)[a-zA-Z]+))*"
+    r"\s+" + _SCRIPT + "|"
+    r"(?:^[ \t]*(?:(?:-[ \t]+)?run:[ \t]*[\"']?)?|(?:&&|\|\||;|\bif\b|\bthen\b|\bdo\b)[ \t]*|"
+    r"\bdocker[ \t]+compose[ \t]+(?:exec|run)(?:[ \t]+-[eu][ \t]+\S+|[ \t]+-\S+)*[ \t]+[\w.-]+[ \t]+)"
+    r"(?:(?:env|time|exec|sudo|timeout[ \t]+\S+)[ \t]+|[A-Za-z_]\w*=\S*[ \t]+)*" + _SCRIPT, re.M)
+
+
 def roda_os_testes(rel):
-    return bool(re.search(r"""(?i)\bdbt\}?["']?(\s+--?[\w-]+)*\s+(build|test)\b""",
-                          sem_comentarios(rel, "#")))
+    return bool(RODA_TESTES.search(comandos(rel)))
 
 
 # ------------------------------------------------------------- etapa 0
@@ -202,7 +227,7 @@ def verificar_e3(estados):
                           "a promoção tem portão de testes (dbt test/build)",
                           "a promoção precisa rodar os testes antes de promover (dbt test)"))
     if existe(".github/workflows/ci.yml"):
-        chama = re.search(r"(\bbash\s+(\./)?|\./)ci/promover\.sh\b", sem_comentarios(".github/workflows/ci.yml", "#"))
+        chama = _CHAMA.search(comandos(".github/workflows/ci.yml"))
         portao = chama and existe("ci/promover.sh") and roda_os_testes("ci/promover.sh")
         itens.append(item(portao or roda_os_testes(".github/workflows/ci.yml"),
                           "a esteira roda os testes (dbt test/build)",
