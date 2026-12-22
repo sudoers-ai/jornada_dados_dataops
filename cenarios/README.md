@@ -45,25 +45,25 @@ Três por nível, no mesmo motor (um modelo do dbt com defeito).
 
 | | O chamado | De |
 |---|---|---|
-| `j1` | A carga falhou, e ninguém foi avisado | Rafa, do time de Compras |
-| `j2` | O ticket médio por estado está estranho | Dani, do Comercial |
-| `j3` | Quantos pedidos entregues vieram de SP? o número não bate | Léo, da Operação |
+| `j1` | A carga falhou, e ninguém foi avisado | Paulo, da Logística |
+| `j2` | O ticket médio por estado está estranho | Eduardo, da Diretoria Comercial |
+| `j3` | Quantos pedidos entregues vieram de SP? o número não bate | Paulo, da Logística |
 
 **🟡 Pleno** — pede reestruturar a consulta.
 
 | | O chamado | De |
 |---|---|---|
-| `p1` | O deploy de sexta quebrou a carga noturna | Sofia, da Controladoria |
-| `p2` | O painel zerou os cancelamentos | Marina, da Operação |
-| `p3` | A média móvel da receita não bate | Téo, de Planejamento |
+| `p1` | O deploy de sexta quebrou a carga noturna | Rafaela, da Controladoria |
+| `p2` | O painel zerou os cancelamentos | Paulo, da Logística |
+| `p3` | A média móvel da receita não bate | Bianca, de Dados & BI |
 
 **🔴 Sênior** — janela, ponto no tempo e bordas.
 
 | | O chamado | De |
 |---|---|---|
 | `s1` | "Quantos clientes já eram recorrentes a cada dia?" | Clara, de CRM |
-| `s2` | O monitor de volume está contando errado | Igor, de Confiabilidade |
-| `s3` | "Refaça só os três dias que vieram errados" | Nina, da Plataforma de Dados |
+| `s2` | O monitor de volume está contando errado | Mariana, da Plataforma de Dados |
+| `s3` | "Refaça só os três dias que vieram errados" | Mariana, da Plataforma de Dados |
 
 ## Testar
 
