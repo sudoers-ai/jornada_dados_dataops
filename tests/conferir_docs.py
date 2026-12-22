@@ -119,6 +119,25 @@ for _pasta, _subs, _nomes in os.walk(RAIZ):
                 if "make " + _ALVO in _fh.read():
                     erros.append("%s: oferece make %s" % (_rel, _ALVO))
 
+# a secao de ajuda que o «Travou?» manda ler tem de existir no curso
+_titulos, _citadas = set(), []
+for _pasta, _subs, _nomes in os.walk(RAIZ):
+    _subs[:] = [s for s in _subs if s not in (".git", "__pycache__", "saida", "trabalho",
+                                              "chamados", "dados", "tests")]
+    for _n in _nomes:
+        if not _n.endswith((".md", ".py")):
+            continue
+        with open(os.path.join(_pasta, _n), encoding="utf-8", errors="ignore") as _fh:
+            _txt = _fh.read()
+        if _n.endswith(".md"):
+            _titulos |= {re.sub(r"^#{1,6}\s+\W*", "", l).strip()
+                         for l in _txt.splitlines() if re.match(r"#{1,6}\s", l)}
+        _citadas += [(os.path.relpath(os.path.join(_pasta, _n), RAIZ), c)
+                     for c in re.findall(r"Leia o «([^»]+)» d[oa] ", _txt)]
+for _arq, _nome in _citadas:
+    if _nome not in _titulos:
+        erros.append("%s: manda ler «%s», que nao e titulo de secao do curso" % (_arq, _nome))
+
 print("links: %d   comandos make: %d   chamados: %d" % (n_links, n_make, len(chamados)))
 if erros:
     for e in erros:
