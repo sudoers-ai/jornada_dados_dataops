@@ -12,6 +12,7 @@ A carga noturna da Liga: da origem (schema loja) ate a gold que o painel le.
 import datetime as dt
 import json
 import os
+import sys
 
 from airflow import DAG
 from airflow.operators.bash import BashOperator
@@ -31,9 +32,14 @@ if os.path.exists(_cfg_path):
     with open(_cfg_path, encoding="utf-8") as _fh:
         _cfg = json.load(_fh)
 
+# A carga na mao (make dag, make backfill) roda cada tarefa uma vez so: o
+# "airflow dags test" desta versao do Airflow nao conta as tentativas e, com
+# retries, repetiria a tarefa vermelha sem parar. A carga agendada tenta de novo.
+_na_mao = sys.argv[1:3] == ["dags", "test"]
+
 padrao = {
     "owner": "liga_sudoers",
-    "retries": int(_cfg.get("retries", 0)),
+    "retries": 0 if _na_mao else int(_cfg.get("retries", 0)),
     "retry_delay": dt.timedelta(seconds=int(_cfg.get("espera_segundos", 30))),
     "retry_exponential_backoff": bool(_cfg.get("espera_crescente", False)),
     "max_retry_delay": dt.timedelta(minutes=5),

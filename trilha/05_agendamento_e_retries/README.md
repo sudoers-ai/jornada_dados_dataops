@@ -38,6 +38,10 @@ novo pelo menos 2 vezes**, com **espera crescente**:
 
 A DAG lê esse arquivo nos `default_args`.
 
+As retentativas valem para a carga **agendada**. O `make dag` e o
+`make backfill` são a carga na mão: cada tarefa roda uma vez só, para você ver
+o erro na hora.
+
 ## ✔️ Confira a etapa 5
 
 ```bash
