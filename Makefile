@@ -143,6 +143,8 @@ testar-docs: ## (prova) coerencia dos .md e sentinela da familia de imagens
 	@python3 tests/test_so_reprova.py
 	@python3 checar_familia.py .
 	@python3 tests/test_erro_dbt.py
+	@python3 tests/test_sem_solucao_repetido.py
+	@python3 tests/test_ramo_da_prova.py
 	@$(MAKE) --no-print-directory conferir-videos
 
 testar-sem-solucao: ## (prova) etapas e chamados reprovam sem nada feito + docs
@@ -152,11 +154,16 @@ testar-sem-solucao: ## (prova) etapas e chamados reprovam sem nada feito + docs
 	  echo "  e remove revisao/revisao.md, config/retentativas.json, ci/promover.sh, .github/workflows/ci.yml,"; \
 	  echo "  ops/slo.sql, docs/runbook.md e dbt_project/tests/."; \
 	  echo "  Também desfaz os chamados abertos, apaga os seus modelos dos chamados em"; \
-	  echo "  dbt_project/models/marts/ e roda a carga noturna (make dag d=2026-08-30)."; \
+	  echo "  dbt_project/models/marts/, zera as métricas do laboratório (statsd e Prometheus)"; \
+	  echo "  e roda a carga noturna (make dag d=2026-08-30)."; \
 	  echo "  Para rodar mesmo assim: SIM=1 make testar-sem-solucao"; \
 	  echo ""; exit 1; }
 	@$(MAKE) --no-print-directory subir
 	@bash scripts/esperar.sh
+	@# metrica de uma rodada anterior faria a etapa 7 passar sem nada feito
+	@$(DC) restart statsd
+	@$(DC) rm -sfv prometheus
+	@$(DC) up -d --wait prometheus
 	@$(DC) exec -T airflow python tests/testar_trilha.py --so-reprova
 	@$(MAKE) --no-print-directory dag d=2026-08-30
 	@$(DC) exec -T airflow python tests/testar_cenarios.py
