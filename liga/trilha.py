@@ -117,6 +117,49 @@ def _dbt(args):
     return rodar("cd %s && %s %s --profiles-dir %s 2>&1" % (PROJETO, DBT, args, PROJETO))
 
 
+# o dbt colore e carimba a hora mesmo sem terminal
+_ENFEITE = re.compile(r"\x1b\[[0-9;]*m")
+_HORA = re.compile(r"^\d\d:\d\d:\d\d(\.\d+)?  ")
+# onde comeca e onde acaba o relato de um erro na saida do dbt
+_COMECO = re.compile(r"(Failure in |([A-Z][a-z]+ )?Error( in |$))")
+_FIM = re.compile(r"(Done\. PASS=|Finished running|Completed with)")
+_SEM_TABELA = re.compile(r'relation "[^"]+" does not exist')
+MAX_LINHAS_ERRO = 20
+
+
+def _erros_dbt(linhas):
+    """Os relatos de erro (um bloco de linhas por erro) na saida do dbt."""
+    blocos, atual = [], None
+    for linha in linhas:
+        s = linha.strip()
+        if _COMECO.match(s):
+            atual = [s]
+            blocos.append(atual)
+        elif _FIM.match(s):
+            atual = None
+        elif atual is not None and s and not s.lower().startswith("compiled code at"):
+            atual.append(linha)
+    return blocos
+
+
+def _falha_dbt(saida, sem_carga):
+    """A mensagem de quando o dbt test falha: sempre com o que o dbt disse."""
+    linhas = [_HORA.sub("", _ENFEITE.sub("", l)).rstrip() for l in saida.splitlines()]
+    blocos = _erros_dbt(linhas)
+    outros = [b for b in blocos if not _SEM_TABELA.search("\n".join(b))]
+    if sem_carga and blocos and not outros:
+        faltam = sorted({_SEM_TABELA.search("\n".join(b)).group(0) for b in blocos})
+        return ("a carga ainda não rodou, então os testes não têm tabela para ler: "
+                "rode make dag d=2026-08-30 e confira de novo\n      o dbt disse: %s" % "; ".join(faltam))
+    # sem um relato reconhecido, vale o fim da saida
+    relato = [l for b in outros or blocos for l in b] or [l for l in linhas if l.strip()][-10:]
+    if not relato:
+        return "dbt test falhou"
+    if len(relato) > MAX_LINHAS_ERRO:
+        relato = relato[:MAX_LINHAS_ERRO] + ["..."]
+    return "dbt test falhou:\n" + "\n".join("      " + l for l in relato)
+
+
 def verificar_e2(estados):
     itens = []
     pasta = "dbt_project/tests"
@@ -128,10 +171,7 @@ def verificar_e2(estados):
                       "escreva pelo menos 2 testes de dados em %s (veja o roteiro)" % pasta))
     if estados.get("airflow") == "healthy" and testes:
         cod, saida = _dbt("test --select test_type:singular")
-        falha = "dbt test falhou: %s" % saida.strip().splitlines()[-1] if saida.strip() else "dbt test falhou"
-        if cod != 0 and not tabela_existe("%s.stg_pedidos" % ambiente()):
-            falha = ("a carga ainda não rodou, então os testes não têm tabela para ler: "
-                     "rode make dag d=2026-08-30 e confira de novo")
+        falha = _falha_dbt(saida, not tabela_existe("%s.stg_pedidos" % ambiente())) if cod != 0 else ""
         itens.append(item(cod == 0, "os seus testes de dados passam na tabela boa", falha))
     return itens
 
@@ -310,7 +350,8 @@ def conferir(e, estados):
     print()
     ruins = [t for ok, t in itens if not ok and t]
     if ruins:
-        print("%s❌ Ainda não: %s%s" % (R, ruins[0], F))
+        # o detalhe (varias linhas) ja saiu no item: aqui so o resumo
+        print("%s❌ Ainda não: %s%s" % (R, ruins[0].splitlines()[0].rstrip(":"), F))
         return 1
     print("%s✅ Etapa %d conferida.%s" % (V, e, F))
     return 0
