@@ -100,8 +100,8 @@ dag:         ## roda a carga noturna para um dia (make dag d=2026-08-30)
 	@bash scripts/esperar.sh
 	@$(DC) exec -T airflow airflow dags test carga_noturna $(d)
 
-backfill:    ## refaz um periodo (make backfill de=2026-08-01 ate=2026-08-30)
-	@test -n "$(de)" -a -n "$(ate)" || (echo "uso: make backfill de=2026-08-01 ate=2026-08-30" && exit 1)
+backfill:    ## refaz um periodo (make backfill de=2026-08-01 ate=2026-08-31)
+	@test -n "$(de)" -a -n "$(ate)" || (echo "uso: make backfill de=2026-08-01 ate=2026-08-31" && exit 1)
 	@bash scripts/esperar.sh
 	@$(DC) exec -T airflow bash -c 'd="$(de)"; while [[ "$$d" < "$(ate)" || "$$d" == "$(ate)" ]]; do airflow dags test carga_noturna "$$d" || exit 1; d=$$(date -I -d "$$d + 1 day"); done'
 
