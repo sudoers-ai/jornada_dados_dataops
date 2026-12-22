@@ -118,8 +118,11 @@ def verificar_e2(estados):
                       "escreva pelo menos 2 testes de dados em %s (veja o roteiro)" % pasta))
     if estados.get("airflow") == "healthy" and testes:
         cod, saida = _dbt("test --select test_type:singular")
-        itens.append(item(cod == 0, "os seus testes de dados passam na tabela boa",
-                          "dbt test falhou: %s" % saida.strip().splitlines()[-1] if saida.strip() else "dbt test falhou"))
+        falha = "dbt test falhou: %s" % saida.strip().splitlines()[-1] if saida.strip() else "dbt test falhou"
+        if cod != 0 and not tabela_existe("%s.stg_pedidos" % ambiente()):
+            falha = ("a carga ainda não rodou, então os testes não têm tabela para ler: "
+                     "rode make dag d=2026-08-30 e confira de novo")
+        itens.append(item(cod == 0, "os seus testes de dados passam na tabela boa", falha))
     return itens
 
 
