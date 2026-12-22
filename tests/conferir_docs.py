@@ -60,6 +60,14 @@ for arq in MD:
         if re.search(r"""\bdbt["']?\s+build\b[^`]*\s--\w""", linha):
             erros.append("%s:%d: comando do dbt pronto para colar passa a etapa 3" % (arq, n))
 
+# o clone que o roteiro manda fazer: endereco de verdade, dentro de ~/jornada
+for arq in MD:
+    texto = ler(arq)
+    if re.search(r"git clone\s+<", texto):
+        erros.append("%s: git clone com endereco generico" % arq)
+    if "git clone" in texto and "cd ~/jornada\n" not in texto:
+        erros.append("%s: o git clone tem que ser feito em ~/jornada" % arq)
+
 # 2 e 3. comandos make -----------------------------------------------------
 alvos_make = set(re.findall(r"^([a-zA-Z0-9_-]+):", ler("Makefile"), re.M))
 # Alvos que chegam do liga.mk comum (familia de imagens da Liga):
