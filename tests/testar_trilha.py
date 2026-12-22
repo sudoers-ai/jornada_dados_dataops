@@ -82,14 +82,8 @@ NAO_PODE = {
     8: [("modelo sem completar", {"ops/slo.sql": "ops/slo.exemplo.sql"})],
     9: [("modelo sem completar", {"docs/runbook.md": "docs/runbook.exemplo.md"})],
 }
-# o que tem que passar, mesmo escrito diferente do gabarito: (nome, {destino: texto})
-_PROMOVE = 'DBT=/opt/dbt-venv/bin/dbt\n"$DBT" build --profiles-dir .\n'
-PODE = {
-    3: [('dbt numa variável ("$DBT" build)', {"ci/promover.sh": _PROMOVE,
-                                             ".github/workflows/ci.yml": '- run: "$DBT" build\n'}),
-        ("esteira que chama bash ci/promover.sh", {"ci/promover.sh": _PROMOVE,
-                                                   ".github/workflows/ci.yml": "- run: bash ci/promover.sh homolog\n"})],
-}
+# o que tambem tem que passar, escrito de outro jeito, vem da pasta privada
+# (gabarito.PODE): texto que passa uma etapa nao fica no repositorio publico
 QUEBRADO = os.path.join(RAIZ, "dbt_project", "models", "marts", "cenario_trava.sql")
 
 
@@ -111,9 +105,9 @@ def reprova_sem_fazer(e, estados):
     return ok
 
 
-def passa_quando_faz(e, estados):
+def passa_quando_faz(e, estados, pode):
     ok = True
-    for nome, arquivos in PODE.get(e, []):
+    for nome, arquivos in pode.get(e, []):
         for destino, conteudo in arquivos.items():
             os.makedirs(os.path.dirname(os.path.join(RAIZ, destino)), exist_ok=True)
             with open(os.path.join(RAIZ, destino), "w", encoding="utf-8") as fh:
@@ -159,7 +153,7 @@ def main():
     try:
         for e in trilha.CONTAM:
             furos += not reprova_sem_fazer(e, estados)
-            furos += not passa_quando_faz(e, estados)
+            furos += not passa_quando_faz(e, estados, gabarito.PODE)
             if not gabarito.aplicar(e):
                 print("%s❌ Gabarito da etapa %d falhou.%s" % (R, e, F))
                 return 1

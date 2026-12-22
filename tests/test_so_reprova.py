@@ -3,10 +3,12 @@
 """A prova publica da trilha (testar_trilha.py --so-reprova) roda sem o
 gabarito e falha se uma etapa passa, ou quebra, sem nada feito. Sem banco: a
 liga e trocada por dubles."""
+import ast
 import contextlib
 import importlib.util
 import io
 import os
+import re
 import sys
 import types
 
@@ -45,6 +47,14 @@ def rodar(etapas):
         codigo = teste.main()
     return codigo, saida.getvalue()
 
+
+# testar_trilha.py e publico: nenhum texto dele pode servir de entrega para a
+# etapa 3 (o que passa a etapa mora na pasta privada)
+with open(os.path.join(AQUI, "testar_trilha.py"), encoding="utf-8") as fh:
+    textos = [n.value for n in ast.walk(ast.parse(fh.read()))
+              if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+entrega = [t for t in textos if re.search(r"""(?i)\bdbt\}?["']?(\s+--?[\w-]+)*\s+(build|test)\b""", t)]
+assert not entrega, "tests/testar_trilha.py traz texto que passa a etapa 3 (%d trecho(s))" % len(entrega)
 
 codigo, saida = rodar({1: lambda: False, 2: lambda: False})
 assert codigo == 0 and chamadas, "as duas reprovam vazias e o teste falhou:\n" + saida
