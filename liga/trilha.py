@@ -16,7 +16,7 @@ import os
 import re
 import sys
 
-from liga.banco import RAIZ, V, A, R, C, N, F, valor, ambiente, rodar
+from liga.banco import RAIZ, V, A, R, C, N, F, valor, ambiente, rodar, git
 
 DBT = "/opt/dbt-venv/bin/dbt"
 PROJETO = os.path.join(RAIZ, "dbt_project")
@@ -104,8 +104,8 @@ def verificar_e1(estados):
     itens.append(item("[x]" in t.lower() and t.lower().count("[x]") >= 4,
                       "a revisão confere os pontos pedidos",
                       "marque os itens da revisão com [x] em %s" % rel))
-    cod, _ = rodar("git -C %s rev-parse --abbrev-ref HEAD" % RAIZ)
-    ramo = _.strip() if cod == 0 else ""
+    cod, saida = git("rev-parse", "--abbrev-ref", "HEAD")
+    ramo = saida if cod == 0 else ""
     itens.append(item(cod != 0 or ramo not in ("main", "master", "HEAD"),
                       "você está num ramo de trabalho (%s), não no main" % (ramo or "?"),
                       "crie um ramo antes de mudar: git switch -c aula/carga-noturna"))

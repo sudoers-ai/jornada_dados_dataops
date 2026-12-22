@@ -17,7 +17,7 @@ import sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
 
-from liga.banco import R, V, F, conexao, rodar          # noqa: E402
+from liga.banco import R, V, F, conexao, rodar, git     # noqa: E402
 from liga import gabarito, trilha                        # noqa: E402
 
 TRABALHO = ["revisao/revisao.md", "config/retentativas.json", "ci/promover.sh",
@@ -58,7 +58,11 @@ QUEBRADO = os.path.join(RAIZ, "dbt_project", "models", "marts", "cenario_trava.s
 
 def reprova_sem_fazer(e, estados):
     ok = True
-    for nome, arquivos in NAO_PODE.get(e, []):
+    casos = list(NAO_PODE.get(e, []))
+    # a etapa 1 so tem como reprovar o ramo quando o teste parte do main
+    if e == 1 and git("rev-parse", "--abbrev-ref", "HEAD")[1] in ("main", "master"):
+        casos.append(("revisao preenchida, mas no main", {"revisao/revisao.md": "gabarito/revisao.md"}))
+    for nome, arquivos in casos:
         for destino, origem in arquivos.items():
             os.makedirs(os.path.dirname(os.path.join(RAIZ, destino)), exist_ok=True)
             shutil.copyfile(os.path.join(RAIZ, origem), os.path.join(RAIZ, destino))
@@ -86,7 +90,8 @@ def carga_vermelha_termina():
 
 
 def main():
-    ramo = rodar("git -C %s rev-parse --abbrev-ref HEAD" % RAIZ)[1].strip()
+    cod, ramo = git("rev-parse", "--abbrev-ref", "HEAD")
+    ramo = ramo if cod == 0 else ""
     print("Limpando os schemas do dbt e recarregando a origem...")
     limpar()
     estados = {s: "healthy" for s in ("postgres", "airflow", "prometheus", "grafana")}
@@ -111,7 +116,7 @@ def main():
         if os.path.isdir(t):
             shutil.rmtree(t)
         if ramo and ramo not in ("HEAD", ""):
-            rodar("git -C %s switch %s 2>/dev/null" % (RAIZ, ramo))
+            git("switch", ramo)
     if furos:
         print("%s❌ %d conferência(s) da trilha deixaram passar o que não podia.%s" % (R, furos, F))
         return 1

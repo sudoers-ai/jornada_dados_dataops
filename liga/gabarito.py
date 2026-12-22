@@ -16,7 +16,7 @@ import os
 import shutil
 import sys
 
-from liga.banco import RAIZ, V, C, R, F, rodar
+from liga.banco import RAIZ, V, C, R, F, rodar, git
 from liga import trilha
 
 DBT = "/opt/dbt-venv/bin/dbt"
@@ -42,7 +42,9 @@ def aplicar(e):
     e = int(e)
     if e == 1:
         _cp("revisao.md", "revisao/revisao.md")
-        rodar("git -C %s switch -c aula/carga-noturna 2>/dev/null || true" % RAIZ)
+        if git("rev-parse", "--abbrev-ref", "HEAD")[1] in ("main", "master", "HEAD"):
+            if git("switch", "-c", "aula/carga-noturna")[0] != 0:
+                git("switch", "aula/carga-noturna")
     elif e == 2:
         for n in os.listdir(os.path.join(GAB, "tests")):
             _cp(os.path.join("tests", n), os.path.join("dbt_project", "tests", n))
