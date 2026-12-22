@@ -12,6 +12,7 @@ O que e conferido:
   4. cada etapa da trilha (01 a 09) tem README.md;
   5. cada chamado tem chamado.md (com '# Titulo' e '**De:**'), 3 dicas,
      modelo.sql e conferir.sql;
+  e nenhum .md traz pronto o comando do dbt que a etapa 3 pede para montar.
 """
 import os
 import re
@@ -52,6 +53,12 @@ for arq in MD:
         n_links += 1
         if not os.path.exists(destino):
             erros.append("%s: link quebrado -> %s" % (arq, alvo))
+
+# a etapa 3 pede que o aluno monte o comando do dbt: nenhum .md o traz pronto
+for arq in MD:
+    for n, linha in enumerate(ler(arq).splitlines(), 1):
+        if re.search(r"""\bdbt["']?\s+build\b[^`]*\s--\w""", linha):
+            erros.append("%s:%d: comando do dbt pronto para colar passa a etapa 3" % (arq, n))
 
 # 2 e 3. comandos make -----------------------------------------------------
 alvos_make = set(re.findall(r"^([a-zA-Z0-9_-]+):", ler("Makefile"), re.M))
