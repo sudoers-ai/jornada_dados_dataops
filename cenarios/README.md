@@ -31,7 +31,7 @@ depois de corrigido.
 ## As regras
 
 * **Nenhum atalho resolve.** O defeito fica numa peça nova (o modelo
-  `cenario_<c>`), que nem o `make gabarito` nem o `make carregar` consertam.
+  `cenario_<c>`), que o `make carregar` não conserta.
 * **Só vale com o chamado aberto:** sem o `make cenario`, o `make conferir c=` reprova.
 * **A última linha diz o que falta**, em português: é ela que a Jornada mostra.
 * **O repositório não sabe de tokens.** O relógio, o preço das dicas e os tokens de conhecimento são da Jornada.

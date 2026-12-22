@@ -11,7 +11,6 @@ Nada aqui é mágica: cada `make` é um atalho para comandos `docker`.
 | `make status` | os serviços e o resumo de cada etapa |
 | `make conferir e=N` | confere a etapa N (0 a 9), item por item |
 | `make conferir c=j1` | confere um chamado do dia a dia |
-| `make gabarito e=N` | aplica a resposta pronta da etapa N |
 | `make dag d=2026-08-30` | roda a carga noturna para um dia |
 | `make backfill de=... ate=...` | refaz um período |
 | `make incidente` | simula um incidente (a gold some) |

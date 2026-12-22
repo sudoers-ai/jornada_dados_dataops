@@ -1,13 +1,17 @@
 # -*- coding: utf-8 -*-
 """
-Executa a trilha inteira, do zero, aplicando o gabarito de cada etapa (1 a 9)
-e conferindo que cada uma passa. Ferramenta de quem MANTEM o repositorio:
+Prova as conferencias da trilha, do zero:
 
-    make testar-trilha
+    make testar-trilha args=--so-reprova   (publica) com nada feito, as etapas
+                                           1 a 9 reprovam
+    make testar-com-solucao SOLUCOES=...   (privada) aplica o gabarito de cada
+                                           etapa e confere que passa
 
 Precisa do laboratorio no ar (Postgres, Airflow, Prometheus e Grafana). Comeca
-limpando os schemas do dbt e recarregando a origem; ao fim, remove os arquivos
-de trabalho que o gabarito gerou e volta para o ramo original.
+limpando os schemas do dbt, recarregando a origem e removendo os arquivos de
+trabalho; na prova privada, ao fim, remove o que o gabarito gerou e volta para
+o ramo original. A etapa 7 so reprova com o laboratorio novo: o Prometheus
+guarda as metricas de cargas anteriores.
 """
 import os
 import shutil
@@ -18,7 +22,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
 
 from liga.banco import R, V, F, conexao, rodar, git     # noqa: E402
-from liga import gabarito, trilha                        # noqa: E402
+from liga import trilha                                  # noqa: E402
 
 TRABALHO = ["revisao/revisao.md", "config/retentativas.json", "ci/promover.sh",
             ".github/workflows/ci.yml", "ops/slo.sql", "docs/runbook.md"]
@@ -43,6 +47,31 @@ def limpar():
         shutil.rmtree(t)
 
 
+def so_reprova(estados):
+    """Sem nada feito, cada etapa tem que REPROVAR. Conferencia que quebra
+    (excecao) nao e reprovacao."""
+    erros = []
+    for e in trilha.CONTAM:
+        nome = trilha.ETAPAS[e][0]
+        try:
+            passou = trilha.conferir_silencioso(e, estados)
+        except Exception as erro:                  # noqa: BLE001
+            erros.append("etapa %d (%s): a conferência quebrou: %s"
+                         % (e, nome, (str(erro).splitlines() or [repr(erro)])[0][:150]))
+            continue
+        if passou:
+            erros.append("etapa %d (%s): passou sem nada feito" % (e, nome))
+        else:
+            print("%s✅%s etapa %d reprova sem nada feito" % (V, F, e))
+    if erros:
+        for t in erros:
+            print("%s❌ %s%s" % (R, t, F))
+        return 1
+    print("%s✅ As %d etapas reprovam sem nada feito.%s" % (V, len(trilha.CONTAM), F))
+    return 0
+
+
+# (prova privada: as origens em gabarito/ vem de trilha_privada.sh)
 # o que um aluno entrega sem fazer a etapa: (nome, {destino: origem})
 NAO_PODE = {
     3: [("modelos sem completar", {"ci/promover.sh": "ci/promover.exemplo.sh",
@@ -116,11 +145,16 @@ def carga_vermelha_termina():
 
 
 def main():
+    so = "--so-reprova" in sys.argv
+    if not so:
+        from liga import gabarito  # so existe na prova privada
     cod, ramo = git("rev-parse", "--abbrev-ref", "HEAD")
     ramo = ramo if cod == 0 else ""
     print("Limpando os schemas do dbt e recarregando a origem...")
     limpar()
     estados = {s: "healthy" for s in ("postgres", "airflow", "prometheus", "grafana")}
+    if so:
+        return so_reprova(estados)
     furos = 0
     try:
         for e in trilha.CONTAM:
