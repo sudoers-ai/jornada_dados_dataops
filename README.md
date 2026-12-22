@@ -85,6 +85,11 @@ Comece pela [etapa 1](trilha/01_git_e_revisao/README.md).
 
 > 📺 Para abrir o assunto (opcional): [DataOps](https://www.youtube.com/watch?v=yTZyATYkNj8) · [Introdução ao Airflow](https://www.youtube.com/watch?v=teOaGidr4a8) · [Entendendo o dbt](https://www.youtube.com/watch?v=8FlTcSvS_gU)
 
+## Recursos complementares
+
+As aulas do canal [@TalkSudoers](https://www.youtube.com/@TalkSudoers) acompanham a Jornada em
+vídeo. Cada etapa mostra as aulas da sua; aqui ficam os cortes de apoio e as aulas para aprofundar.
+
 <!-- videos:inicio apoio -->
 ## 📚 Material de apoio
 

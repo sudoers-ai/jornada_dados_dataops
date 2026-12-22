@@ -20,7 +20,7 @@ from n, lateral (values
              else format('%s linhas, e deveriam ser 3', linhas) end),
     (2, total_aluno = total_ref,
         case when total_aluno = total_ref then format('o total de entregues bate (%s)', total_ref)
-             else format('você contou %s, e os entregues de agosto são %s', total_aluno, total_ref) end),
+             else format('você contou %s, e o total de entregues ainda não bate com o da origem', total_aluno) end),
     (3, diferentes = 0,
         case when diferentes = 0 then 'a contagem por UF está certa'
              else format('%s UF(s) com a contagem errada', diferentes) end)

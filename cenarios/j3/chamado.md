@@ -3,8 +3,8 @@
 **De:** Paulo, da Logística
 
 > Pedi um `cenario_j3` com os **pedidos entregues por estado** em agosto, para
-> planejar a logística. Mas o número de SP ficou maior que o total de pedidos de
-> SP — o que é impossível. Dá uma olhada?
+> planejar a logística. Mas o número de SP ficou igual ao total de pedidos de
+> SP, como se nenhum tivesse sido cancelado nem estivesse a caminho. Dá uma olhada?
 
 **Está resolvido quando:** há uma linha por UF, com a contagem de pedidos de
 status **entregue** certa em cada estado.
