@@ -38,10 +38,11 @@ produção**, cada um num schema próprio do mesmo banco (`dev`, `homolog`, `pro
    cp .github/workflows/ci.exemplo.yml .github/workflows/ci.yml
    ```
 
-Os dois arquivos são seus (ficam fora do Git). Teste a promoção:
+Os dois arquivos são seus (ficam fora do Git). Teste a promoção (o dbt mora
+dentro do container do Airflow, então o script roda lá):
 
 ```bash
-bash ci/promover.sh homolog
+docker compose exec -T airflow bash ci/promover.sh homolog
 ```
 
 ## ✔️ Confira a etapa 3

@@ -42,13 +42,21 @@ O padrão de um teste singular está no gabarito (`gabarito/tests/`).
 
 Insira um pedido no futuro e veja o teste pegá-lo:
 
+Antes de inserir, rode a carga uma vez com a origem boa (`make dag d=2026-08-30`):
+assim a gold nasce só com os dias de agosto.
+
 ```bash
+make dag d=2026-08-30     # a carga boa, primeiro
 make psql
 insert into loja.pedidos values (999999, 1, 'entregue', '2027-01-01 10:00');
 \q
 make dag d=2026-08-30     # a tarefa dbt_test fica vermelha
 delete from loja.pedidos where id = 999999;   # desfaça (make carregar também volta tudo)
 ```
+
+A gold ficou com 32 dias? É que a primeira carga rodou com o pedido do futuro na
+origem. Apague o pedido e depois o dia a mais, no `make psql`:
+`delete from prod.fct_pedidos_dia where dia > '2026-08-31';`
 
 ## ✔️ Confira a etapa 2
 
