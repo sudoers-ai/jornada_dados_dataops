@@ -79,11 +79,14 @@ def carga_vermelha_termina():
     with open(QUEBRADO, "w", encoding="utf-8") as fh:
         fh.write("select coluna_que_nao_existe from {{ ref('stg_pedidos') }}\n")
     try:
-        cod, _ = rodar("timeout 240 airflow dags test carga_noturna 2026-08-30 2>&1")
+        cod, saida = rodar("timeout 240 airflow dags test carga_noturna 2026-08-30 2>&1")
     finally:
         os.remove(QUEBRADO)
-    if cod == 124:
-        print("%s❌ A carga com tarefa vermelha não terminou em 240 s.%s" % (R, F))
+    # verde (0), sem terminar (124) ou sem nem rodar (127) não prova nada
+    if not (cod not in (0, 124) and "Marking task as FAILED" in saida):
+        print(saida[-1500:])
+        print("%s❌ A carga com o modelo quebrado tinha que terminar vermelha em até 240 s (saiu %d).%s"
+              % (R, cod, F))
         return False
     print("%s✅%s a carga com tarefa vermelha termina" % (V, F))
     return True
