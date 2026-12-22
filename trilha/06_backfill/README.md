@@ -36,8 +36,10 @@ Ao fim, a gold tem os 31 dias e o total de pedidos **bate com a origem**.
 make conferir e=6
 ```
 
-A conferência compara o total da gold com a contagem direta na origem: se o
-backfill estiver certo, os dois números são iguais.
+A conferência compara o total da gold com a contagem direta na origem (se o
+backfill estiver certo, os dois números são iguais) e vê se a carga terminou
+verde em cada um dos 31 dias: uma carga só já cria a gold inteira, mas não
+prova que você refez o período.
 
 ## ✅ Antes de seguir
 

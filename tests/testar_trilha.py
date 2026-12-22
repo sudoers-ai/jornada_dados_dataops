@@ -43,7 +43,31 @@ def limpar():
         shutil.rmtree(t)
 
 
+# o que um aluno entrega sem fazer a etapa: (nome, {destino: origem})
+NAO_PODE = {
+    3: [("modelos sem completar", {"ci/promover.sh": "ci/promover.exemplo.sh",
+                                    ".github/workflows/ci.yml": ".github/workflows/ci.exemplo.yml"}),
+        ("esteira sem completar", {"ci/promover.sh": "gabarito/promover.sh",
+                                   ".github/workflows/ci.yml": ".github/workflows/ci.exemplo.yml"})],
+    6: [("uma carga so, sem backfill", {})],
+    8: [("modelo sem completar", {"ops/slo.sql": "ops/slo.exemplo.sql"})],
+    9: [("modelo sem completar", {"docs/runbook.md": "docs/runbook.exemplo.md"})],
+}
 QUEBRADO = os.path.join(RAIZ, "dbt_project", "models", "marts", "cenario_trava.sql")
+
+
+def reprova_sem_fazer(e, estados):
+    ok = True
+    for nome, arquivos in NAO_PODE.get(e, []):
+        for destino, origem in arquivos.items():
+            os.makedirs(os.path.dirname(os.path.join(RAIZ, destino)), exist_ok=True)
+            shutil.copyfile(os.path.join(RAIZ, origem), os.path.join(RAIZ, destino))
+        if trilha.conferir_silencioso(e, estados):
+            print("%s❌ Etapa %d passou com: %s.%s" % (R, e, nome, F))
+            ok = False
+        else:
+            print("%s✅%s etapa %d reprova: %s" % (V, F, e, nome))
+    return ok
 
 
 def carga_vermelha_termina():
@@ -69,6 +93,7 @@ def main():
     furos = 0
     try:
         for e in trilha.CONTAM:
+            furos += not reprova_sem_fazer(e, estados)
             if not gabarito.aplicar(e):
                 print("%s❌ Gabarito da etapa %d falhou.%s" % (R, e, F))
                 return 1
@@ -88,7 +113,7 @@ def main():
         if ramo and ramo not in ("HEAD", ""):
             rodar("git -C %s switch %s 2>/dev/null" % (RAIZ, ramo))
     if furos:
-        print("%s❌ %d prova(s) da carga na mão falharam.%s" % (R, furos, F))
+        print("%s❌ %d conferência(s) da trilha deixaram passar o que não podia.%s" % (R, furos, F))
         return 1
     print("%s✅ Trilha inteira aplicada e conferida (etapas 1 a 9).%s" % (V, F))
     return 0

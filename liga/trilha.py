@@ -64,6 +64,16 @@ def item(ok, texto_ok, texto_falta):
     return (bool(ok), texto_ok if ok else texto_falta)
 
 
+def sem_comentarios(rel, marca):
+    """O arquivo sem as linhas de comentario (o modelo cita a resposta nelas)."""
+    return "\n".join(l for l in texto(rel).splitlines() if not l.lstrip().startswith(marca))
+
+
+def roda_os_testes(rel):
+    return bool(re.search(r"""(?i)\bdbt\}?["']?(\s+--?[\w-]+)*\s+(build|test)\b""",
+                          sem_comentarios(rel, "#")))
+
+
 # ------------------------------------------------------------- etapa 0
 def verificar_e0(estados):
     itens = []
@@ -134,10 +144,13 @@ def verificar_e3(estados):
     itens.append(item(existe(".github/workflows/ci.yml"), "existe a esteira .github/workflows/ci.yml",
                       "falta .github/workflows/ci.yml"))
     if existe("ci/promover.sh"):
-        t = texto("ci/promover.sh")
-        itens.append(item(("dbt test" in t) or ("dbt build" in t),
+        itens.append(item(roda_os_testes("ci/promover.sh"),
                           "a promoção tem portão de testes (dbt test/build)",
                           "a promoção precisa rodar os testes antes de promover (dbt test)"))
+    if existe(".github/workflows/ci.yml"):
+        itens.append(item(roda_os_testes(".github/workflows/ci.yml"),
+                          "a esteira roda os testes (dbt test/build)",
+                          "a esteira ainda não roda os testes: ponha o dbt build em .github/workflows/ci.yml"))
     return itens
 
 
@@ -190,8 +203,17 @@ def verificar_e6(estados):
     if not tabela_existe(gold):
         return [item(False, "", "a gold %s não existe; faça a etapa 4 primeiro" % gold)]
     n = contar(gold)
-    itens.append(item(n == 31, "o backfill refez os 31 dias de agosto",
+    itens.append(item(n == 31, "a gold tem os 31 dias de agosto",
                       "a gold tem %s dia(s); rode: make backfill de=2026-08-01 ate=2026-08-31" % n))
+    # uma carga so ja cria os 31 dias: o backfill se prova pelas cargas verdes
+    # (ops.frescor ganha o dia na ultima tarefa da DAG)
+    verdes = 0
+    if tabela_existe("ops.frescor"):
+        verdes = valor("SELECT count(*) FROM ops.frescor "
+                       "WHERE dia BETWEEN '2026-08-01' AND '2026-08-31'")
+    itens.append(item(verdes == 31, "a carga terminou verde em cada um dos 31 dias de agosto",
+                      "a carga terminou verde em %s dos 31 dias de agosto; rode: "
+                      "make backfill de=2026-08-01 ate=2026-08-31" % verdes))
     # o total do backfill tem que bater com a conta direta na origem
     total_gold = valor("SELECT coalesce(sum(n_pedidos),0) FROM %s" % gold)
     total_fonte = valor("SELECT count(*) FROM loja.pedidos "
@@ -236,6 +258,11 @@ def verificar_e8(estados):
                       "ops.frescor está vazia; rode a carga noturna"))
     itens.append(item(existe("ops/slo.sql"), "existe a consulta de SLO (ops/slo.sql)",
                       "falta ops/slo.sql (a meta de frescor: a gold tem que estar atualizada)"))
+    if existe("ops/slo.sql"):
+        sql = sem_comentarios("ops/slo.sql", "--").lower()
+        itens.append(item("ops.frescor" in sql or "fct_pedidos_dia" in sql,
+                          "a consulta de SLO lê o frescor ou a gold",
+                          "ops/slo.sql ainda não lê ops.frescor nem a gold: complete a consulta"))
     return itens
 
 
@@ -249,6 +276,13 @@ def verificar_e9(estados):
         itens.append(item(("ia" in t or "sugest" in t) and "confer" in t,
                           "o runbook registra a sugestão da IA e a conferência humana",
                           "o runbook precisa registrar a causa sugerida pela IA e que ela foi conferida"))
+        modelo = [l.strip() for l in texto("docs/runbook.exemplo.md").splitlines()
+                  if l.startswith("- (")]
+        escrito = {l.strip() for l in texto("docs/runbook.md").splitlines()}
+        sobra = [l for l in modelo if l in escrito]
+        itens.append(item(not sobra, "nenhum item do modelo ficou em branco",
+                          "o runbook ainda tem %d item(ns) do modelo sem preencher "
+                          "(as linhas entre parênteses)" % len(sobra)))
     # depois do incidente e do runbook, a gold volta a existir
     itens.append(item(tabela_existe(_gold()),
                       "o serviço voltou: a gold %s existe de novo" % _gold(),
