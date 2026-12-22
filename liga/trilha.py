@@ -124,7 +124,14 @@ _HORA = re.compile(r"^\d\d:\d\d:\d\d(\.\d+)?  ")
 _COMECO = re.compile(r"(Failure in |([A-Z][a-z]+ )?Error( in |$))")
 _FIM = re.compile(r"(Done\. PASS=|Finished running|Completed with)")
 _SEM_TABELA = re.compile(r'relation "[^"]+" does not exist')
+# nome errado no ref()/source(): o dbt so avisa, deixa o teste de fora e sai com 0
+_IGNORADO = re.compile(r"Test '[^']+' \(tests/[^)]+\) depends on a (node|source) named .+ "
+                       r"which (was not found|is disabled)")
 MAX_LINHAS_ERRO = 20
+
+
+def _limpar_saida(saida):
+    return [_HORA.sub("", _ENFEITE.sub("", l)).rstrip() for l in saida.splitlines()]
 
 
 def _erros_dbt(linhas):
@@ -144,7 +151,7 @@ def _erros_dbt(linhas):
 
 def _falha_dbt(saida, sem_carga):
     """A mensagem de quando o dbt test falha: sempre com o que o dbt disse."""
-    linhas = [_HORA.sub("", _ENFEITE.sub("", l)).rstrip() for l in saida.splitlines()]
+    linhas = _limpar_saida(saida)
     blocos = _erros_dbt(linhas)
     outros = [b for b in blocos if not _SEM_TABELA.search("\n".join(b))]
     if sem_carga and blocos and not outros:
@@ -170,9 +177,16 @@ def verificar_e2(estados):
                       "você escreveu %d teste(s) de dados em %s" % (len(testes), pasta),
                       "escreva pelo menos 2 testes de dados em %s (veja o roteiro)" % pasta))
     if estados.get("airflow") == "healthy" and testes:
-        cod, saida = _dbt("test --select test_type:singular")
-        falha = _falha_dbt(saida, not tabela_existe("%s.stg_pedidos" % ambiente())) if cod != 0 else ""
-        itens.append(item(cod == 0, "os seus testes de dados passam na tabela boa", falha))
+        # sem --no-partial-parse o aviso de teste ignorado so sai na primeira vez
+        cod, saida = _dbt("--no-partial-parse test --select test_type:singular")
+        ignorados = [l for l in _limpar_saida(saida) if _IGNORADO.search(l)]
+        falha = ""
+        if ignorados:
+            falha = ("o dbt ignorou um teste seu, que por isso nunca rodou; confira o nome "
+                     "dentro de ref() ou source():\n" + "\n".join("      " + l for l in ignorados))
+        elif cod != 0:
+            falha = _falha_dbt(saida, not tabela_existe("%s.stg_pedidos" % ambiente()))
+        itens.append(item(not falha, "os seus testes de dados passam na tabela boa", falha))
     return itens
 
 
