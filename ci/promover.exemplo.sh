@@ -6,5 +6,7 @@ AMBIENTE="${1:-homolog}"
 cd "$(dirname "$0")/../dbt_project"
 
 # TODO: rode o dbt build no ambiente (ele roda os modelos E os testes).
-#       Dica: /opt/dbt-venv/bin/dbt build --profiles-dir . --target "$AMBIENTE"
+#       Dica: o executavel do dbt fica em /opt/dbt-venv/bin/. Cada ambiente e um
+#       target do profiles.yml (em dbt_project/, a pasta em que este script ja
+#       esta): descubra como dizer ao dbt que o alvo e o $AMBIENTE.
 echo "TODO: construir e testar em $AMBIENTE"

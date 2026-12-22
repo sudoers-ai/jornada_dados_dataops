@@ -56,6 +56,13 @@ with open(os.path.join(AQUI, "testar_trilha.py"), encoding="utf-8") as fh:
 entrega = [t for t in textos if re.search(r"""(?i)\bdbt\}?["']?(\s+--?[\w-]+)*\s+(build|test)\b""", t)]
 assert not entrega, "tests/testar_trilha.py traz texto que passa a etapa 3 (%d trecho(s))" % len(entrega)
 
+# o modelo que o aluno copia para a etapa 3 tambem e publico: a dica dele nao
+# pode trazer a linha de comando pronta
+with open(os.path.join(AQUI, "..", "ci", "promover.exemplo.sh"), encoding="utf-8") as fh:
+    prontas = [l for l in fh.read().splitlines()
+               if re.search(r"/dbt\b.*\b(build|test)\b|\bdbt\s+(build|test)\s+-", l)]
+assert not prontas, "ci/promover.exemplo.sh entrega o comando da etapa 3 (%d linha(s))" % len(prontas)
+
 codigo, saida = rodar({1: lambda: False, 2: lambda: False})
 assert codigo == 0 and chamadas, "as duas reprovam vazias e o teste falhou:\n" + saida
 codigo, saida = rodar({1: lambda: False, 2: lambda: True})
