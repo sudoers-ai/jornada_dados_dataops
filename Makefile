@@ -32,7 +32,7 @@ LIGA_CMD_CONFERIR  := $(DC) exec -T postgres psql -v ON_ERROR_STOP=1 -tAqX -U su
 include liga.mk
 
 .PHONY: ajuda verificar subir carregar status derruba limpar logs diagnostico \
-        conferir gabarito dag backfill incidente psql sql cenario dica cenarios \
+        conferir dag backfill incidente psql sql cenario dica cenarios \
         testar-trilha testar-cenarios testar-docs testar-sem-solucao testar-com-solucao \
         restaurar-momento
 
@@ -116,11 +116,6 @@ conferir:    ## fiz certo? uma etapa (e=4) ou um chamado (c=j1)
 	 elif [ -n "$(c)" ]; then bash scripts/cenario.sh conferir "$(c)"; \
 	 else echo "uso: make conferir e=0  (a etapa) ou  make conferir c=j1  (um chamado)"; exit 1; fi
 
-gabarito:    ## aplica a RESPOSTA de uma etapa da trilha (make gabarito e=2)
-	@test -n "$(e)" || (echo "uso: make gabarito e=N   (N de 1 a 9)" && exit 1)
-	@bash scripts/esperar.sh
-	@$(DC) exec -T airflow python -m liga.gabarito $(e)
-
 # ---------------------------------------------------------- chamados do dia a dia
 cenario:     ## abre um chamado do dia a dia (make cenario c=j1); c=0 desfaz os abertos
 	@test -n "$(c)" || (echo "uso: make cenario c=j1   (c=0 desfaz os abertos; a lista: make cenarios)" && exit 1)
@@ -133,7 +128,7 @@ dica:        ## a proxima dica de um chamado (make dica c=j1)
 cenarios:    ## os chamados do dia a dia: abertos, resolvidos e as dicas vistas
 	@bash scripts/cenario.sh listar
 
-testar-trilha: ## (manutencao) aplica o gabarito de cada etapa e confere tudo
+testar-trilha: ## (manutencao) confere a trilha inteira (so via testar-com-solucao)
 	@bash scripts/esperar.sh
 	@$(DC) exec -T airflow python tests/testar_trilha.py $(args)
 
@@ -148,17 +143,15 @@ testar-docs: ## (prova) coerencia dos .md e sentinela da familia de imagens
 	@python3 checar_familia.py .
 	@$(MAKE) --no-print-directory conferir-videos
 
-testar-sem-solucao: ## (prova) a trilha fecha com gabarito e os chamados reprovam sem solucao + docs
+testar-sem-solucao: ## (prova) os chamados reprovam sem solucao + docs
 	@[ "$$CI" = "true" ] || [ "$$SIM" = "1" ] || { \
 	  echo ""; \
-	  echo "  Este teste apaga o seu trabalho: esvazia os schemas dev, homolog, prod e ops do banco"; \
-	  echo "  e remove revisao/revisao.md, config/retentativas.json, ci/promover.sh, .github/workflows/ci.yml,"; \
-	  echo "  ops/slo.sql, docs/runbook.md e dbt_project/tests/."; \
+	  echo "  Este teste apaga o seu trabalho nos chamados."; \
 	  echo "  Para rodar mesmo assim: SIM=1 make testar-sem-solucao"; \
 	  echo ""; exit 1; }
 	@$(MAKE) --no-print-directory subir
 	@bash scripts/esperar.sh
-	@$(DC) exec -T airflow python tests/testar_trilha.py
+	@$(MAKE) --no-print-directory dag d=2026-08-30
 	@$(DC) exec -T airflow python tests/testar_cenarios.py
 	@$(MAKE) --no-print-directory testar-docs
 
@@ -166,7 +159,7 @@ testar-com-solucao: subir ## (prova, repo privado) aplica SOLUCOES=pasta: soluco
 	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=caminho/da/pasta" && exit 1)
 	@test -d "$(SOLUCOES)" || { echo "  A pasta das solucoes nao existe: $(SOLUCOES)"; exit 1; }
 	@bash scripts/esperar.sh
-	@$(DC) exec -T airflow python tests/testar_trilha.py
+	@bash scripts/trilha_privada.sh "$(SOLUCOES)" $(DC) exec -T airflow python tests/testar_trilha.py
 	@rm -rf saida/solucoes; mkdir -p saida/solucoes; cp -r "$(SOLUCOES)"/*.sql saida/solucoes/ 2>/dev/null || true
 	@$(DC) exec -T airflow python tests/testar_cenarios.py --solucoes saida/solucoes; r=$$?; rm -rf saida/solucoes; exit $$r
 

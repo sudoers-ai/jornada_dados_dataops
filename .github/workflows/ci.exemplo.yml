@@ -1,6 +1,6 @@
 # Copie para .github/workflows/ci.yml e complete. A cada pull request,
 # a esteira deve construir e TESTAR os modelos do dbt, para a mudanca ruim
-# nao chegar a producao. Veja o gabarito em gabarito/ci.yml.
+# nao chegar a producao.
 name: carga-noturna-ci
 on:
   pull_request:

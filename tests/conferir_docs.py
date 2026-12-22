@@ -12,7 +12,6 @@ O que e conferido:
   4. cada etapa da trilha (01 a 09) tem README.md;
   5. cada chamado tem chamado.md (com '# Titulo' e '**De:**'), 3 dicas,
      modelo.sql e conferir.sql;
-  6. os artefatos de gabarito usados por liga/gabarito.py existem.
 """
 import os
 import re
@@ -103,11 +102,22 @@ for c in sorted(chamados):
         if not os.path.exists(os.path.join(RAIZ, base, arq)):
             erros.append("%s: falta %s" % (base, arq))
 
-# 6. artefatos de gabarito -------------------------------------------------
-for rel in ("revisao.md", "retentativas.json", "promover.sh", "ci.yml", "slo.sql",
-            "runbook.md", "tests/sem_pedido_no_futuro.sql", "tests/frescor_gold.sql"):
-    if not os.path.exists(os.path.join(RAIZ, "gabarito", rel)):
-        erros.append("gabarito: falta %s" % rel)
+# a resposta da trilha nao fica no repositorio publico: nem alvo make, nem
+# arquivo, nem a oferta dela nos textos
+_ALVO = "gabarito"
+if re.search(r"^%s[\w-]*:" % _ALVO, open(os.path.join(RAIZ, "Makefile"), encoding="utf-8").read(), re.M):
+    erros.append("Makefile: o alvo %s* nao volta ao repositorio publico" % _ALVO)
+for _pasta, _subs, _nomes in os.walk(RAIZ):
+    _subs[:] = [s for s in _subs if s not in (".git", "__pycache__", "saida", "trabalho",
+                                              "chamados", "dados", "carga", "tests")]
+    for _n in _nomes:
+        _rel = os.path.relpath(os.path.join(_pasta, _n), RAIZ).replace(os.sep, "/")
+        if _rel.startswith(_ALVO + "/") or _n.startswith(_ALVO):
+            erros.append("%s: a resposta da trilha nao fica no repositorio publico" % _rel)
+        elif _n.endswith((".md", ".py", ".sh", ".txt", ".ipynb")):
+            with open(os.path.join(_pasta, _n), encoding="utf-8", errors="ignore") as _fh:
+                if "make " + _ALVO in _fh.read():
+                    erros.append("%s: oferece make %s" % (_rel, _ALVO))
 
 print("links: %d   comandos make: %d   chamados: %d" % (n_links, n_make, len(chamados)))
 if erros:

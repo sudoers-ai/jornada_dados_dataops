@@ -23,7 +23,7 @@ não foi.
 
 ## ✍️ Sua vez
 
-Escreva a consulta de SLO. Copie o modelo e complete (ou veja o gabarito):
+Escreva a consulta de SLO. Copie o modelo e complete:
 
 ```bash
 cp ops/slo.exemplo.sql ops/slo.sql
@@ -41,6 +41,8 @@ make sql f=ops/slo.sql
 ```bash
 make conferir e=8
 ```
+
+🧭 **Travou?** Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve. Leia o «Se deu errado» da etapa, rode `make conferir e=8` para ver o que falta e peça ajuda na **Recepção** da Liga (o grupo em que você entra pelo link que o Cogno te envia no privado ao entrar na Liga): cole essa saída e marque o Oráculo. Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.
 
 ## ✅ Antes de seguir
 
