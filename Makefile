@@ -140,17 +140,23 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 # ------------------------------------------------- provas publicas (sem solucao)
 testar-docs: ## (prova) coerencia dos .md e sentinela da familia de imagens
 	@python3 tests/conferir_docs.py
+	@python3 tests/test_so_reprova.py
 	@python3 checar_familia.py .
 	@$(MAKE) --no-print-directory conferir-videos
 
-testar-sem-solucao: ## (prova) os chamados reprovam sem solucao + docs
+testar-sem-solucao: ## (prova) etapas e chamados reprovam sem nada feito + docs
 	@[ "$$CI" = "true" ] || [ "$$SIM" = "1" ] || { \
 	  echo ""; \
-	  echo "  Este teste apaga o seu trabalho nos chamados."; \
+	  echo "  Este teste apaga o seu trabalho: esvazia os schemas dev, homolog, prod e ops do banco"; \
+	  echo "  e remove revisao/revisao.md, config/retentativas.json, ci/promover.sh, .github/workflows/ci.yml,"; \
+	  echo "  ops/slo.sql, docs/runbook.md e dbt_project/tests/."; \
+	  echo "  Também desfaz os chamados abertos, apaga os seus modelos dos chamados em"; \
+	  echo "  dbt_project/models/marts/ e roda a carga noturna (make dag d=2026-08-30)."; \
 	  echo "  Para rodar mesmo assim: SIM=1 make testar-sem-solucao"; \
 	  echo ""; exit 1; }
 	@$(MAKE) --no-print-directory subir
 	@bash scripts/esperar.sh
+	@$(DC) exec -T airflow python tests/testar_trilha.py --so-reprova
 	@$(MAKE) --no-print-directory dag d=2026-08-30
 	@$(DC) exec -T airflow python tests/testar_cenarios.py
 	@$(MAKE) --no-print-directory testar-docs
