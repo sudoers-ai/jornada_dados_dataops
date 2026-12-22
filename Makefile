@@ -28,7 +28,7 @@ LIGA_DB_NAME       := liga
 # o momento instalado: gravado em ops.momento pela carga
 LIGA_CMD_MOMENTO   := $(DC) exec -T postgres psql -tAqX -U sudoers -d liga -c "SELECT momento FROM ops.momento LIMIT 1"
 # confere as contagens-ancora de agosto na origem (erro => reprova)
-LIGA_CMD_CONFERIR  := $(DC) exec -T postgres psql -v ON_ERROR_STOP=1 -tAqX -U sudoers -d liga -c "SELECT 1/(CASE WHEN (SELECT count(*) FROM loja.pedidos)=865 AND (SELECT count(*) FROM loja.clientes)=500 AND (SELECT count(*) FROM loja.produtos)=200 THEN 1 ELSE 0 END)"
+LIGA_CMD_CONFERIR  := $(DC) exec -T postgres psql -v ON_ERROR_STOP=1 -tAqX -U sudoers -d liga -c "SELECT 1/(CASE WHEN (SELECT count(*) FROM loja.pedidos)=865 AND (SELECT count(*) FROM loja.clientes)=500 AND (SELECT count(*) FROM loja.produtos)=200 THEN 1 ELSE 0 END)" >/dev/null
 include liga.mk
 
 .PHONY: ajuda verificar subir carregar status derruba limpar logs diagnostico \
