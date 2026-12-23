@@ -20,6 +20,7 @@ Volume (fixo, agosto/2026):
     loja.itens    2.622
 """
 import os
+import sys
 
 import psycopg2
 
@@ -42,28 +43,46 @@ def _copiar(cur, tabela, colunas, arquivo):
             fh)
 
 
-def main():
+def carregada(cur):
+    """A carga e uma transacao so, e o momento e a ultima linha que ela grava."""
+    cur.execute("SELECT to_regclass('loja.itens') IS NOT NULL AND to_regclass('loja.pedidos') IS NOT NULL "
+                "AND to_regclass('loja.clientes') IS NOT NULL AND to_regclass('loja.produtos') IS NOT NULL "
+                "AND to_regclass('ops.momento') IS NOT NULL")
+    if not cur.fetchone()[0]:
+        return False
+    cur.execute("SELECT EXISTS (SELECT 1 FROM ops.momento)")
+    return cur.fetchone()[0]
+
+
+def main(se_preciso=False):
     con = psycopg2.connect(**CFG)
-    con.autocommit = True
     cur = con.cursor()
 
+    if se_preciso and carregada(cur):
+        con.close()
+        print("a origem ja esta no banco: tudo continua como voce deixou (para recarregar: make carregar)")
+        return
+
+    # TRUNCATE, e nao DROP ... CASCADE: as views do dbt (stg_*) e as do aluno
+    # leem estas tabelas e sobrevivem a recarga
     cur.execute("""
         CREATE SCHEMA IF NOT EXISTS loja;
         CREATE SCHEMA IF NOT EXISTS ops;
-        DROP TABLE IF EXISTS loja.itens, loja.pedidos, loja.clientes, loja.produtos CASCADE;
-        CREATE TABLE loja.clientes (
+        CREATE TABLE IF NOT EXISTS loja.clientes (
             id integer PRIMARY KEY, nome text NOT NULL, uf text NOT NULL,
             criado_em timestamp NOT NULL);
-        CREATE TABLE loja.produtos (
+        CREATE TABLE IF NOT EXISTS loja.produtos (
             id integer PRIMARY KEY, nome text NOT NULL, categoria text NOT NULL,
             preco numeric(10,2) NOT NULL);
-        CREATE TABLE loja.pedidos (
+        CREATE TABLE IF NOT EXISTS loja.pedidos (
             id integer PRIMARY KEY, id_cliente integer NOT NULL REFERENCES loja.clientes(id),
             status text, criado_em timestamp NOT NULL);
-        CREATE TABLE loja.itens (
+        CREATE TABLE IF NOT EXISTS loja.itens (
             id integer PRIMARY KEY, id_pedido integer NOT NULL REFERENCES loja.pedidos(id),
             id_produto integer NOT NULL REFERENCES loja.produtos(id),
             quantidade integer NOT NULL, preco_unitario numeric(10,2) NOT NULL);
+        TRUNCATE loja.itens, loja.pedidos, loja.clientes, loja.produtos;
+        ALTER TABLE loja.pedidos ALTER COLUMN status DROP NOT NULL;
     """)
 
     _copiar(cur, "loja.clientes", "id, nome, uf, criado_em", "clientes.csv")
@@ -85,10 +104,11 @@ def main():
     n_ped = cur.fetchone()[0]
     cur.execute("SELECT count(*) FROM loja.itens")
     n_item = cur.fetchone()[0]
+    con.commit()
     con.close()
     print("loja carregada do momento %s: 500 clientes, 200 produtos, %d pedidos, %d itens"
           % (MOMENTO, n_ped, n_item))
 
 
 if __name__ == "__main__":
-    main()
+    main(se_preciso="--se-preciso" in sys.argv)

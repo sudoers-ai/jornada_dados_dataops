@@ -108,12 +108,14 @@ services:
     container_name: dataops_prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
-      - "--storage.tsdb.retention.time=2d"
+      # guardadas entre uma aula e outra: a etapa 7 continua valendo na volta
+      - "--storage.tsdb.retention.time=90d"
     ports:
       - "127.0.0.1:${PORTA_PROMETHEUS:-9642}:9090"
     volumes:
       - ./observabilidade/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./observabilidade/alertas.yml:/etc/prometheus/alertas.yml:ro
+      - promdata:/prometheus
     healthcheck:
       test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:9090/-/healthy"]
       interval: 5s
@@ -153,3 +155,4 @@ volumes:
   pgdata:
   airflow_logs:
   grafana_data:
+  promdata:

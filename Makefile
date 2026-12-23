@@ -33,7 +33,7 @@ include liga.mk
 
 .PHONY: ajuda verificar subir carregar status derruba limpar logs diagnostico \
         conferir dag backfill incidente psql sql cenario dica cenarios \
-        testar-trilha testar-cenarios testar-docs testar-sem-solucao testar-com-solucao \
+        testar-trilha testar-cenarios testar-voltar testar-docs testar-sem-solucao testar-com-solucao \
         restaurar-momento
 
 ajuda:  ## mostra esta ajuda
@@ -57,7 +57,7 @@ subir: .liga.lock liga-aviso  ## sobe os servicos e carrega a origem na primeira
 	$(DC) up -d
 	@echo "aguardando o Postgres e o Airflow ficarem prontos (pode levar 1 a 2 min)..."
 	@bash scripts/esperar.sh
-	@$(DC) exec -T airflow bash carga/carregar.sh
+	@$(DC) exec -T airflow bash carga/carregar.sh --se-preciso
 	@echo ""
 	@echo "  Tudo no ar."
 	@echo "  Airflow:    http://localhost:$${PORTA_AIRFLOW:-9640}   (usuario sudoers / senha password)"
@@ -137,6 +137,16 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 	@rm -rf saida/solucoes; if [ -n "$(s)" ]; then mkdir -p saida/solucoes && cp -r "$(s)"/*.sql saida/solucoes/ 2>/dev/null || true; fi
 	@$(DC) exec -T airflow python tests/testar_cenarios.py $(if $(s),--solucoes saida/solucoes); r=$$?; rm -rf saida/solucoes; exit $$r
 
+testar-voltar: ## (manutencao) parar, subir e recarregar nao apagam o que o aluno fez (pede a carga ja rodada)
+	@bash scripts/esperar.sh
+	@$(DC) exec -T airflow python tests/testar_voltar.py antes
+	@$(MAKE) --no-print-directory derruba
+	@$(MAKE) --no-print-directory subir
+	@$(DC) exec -T airflow python tests/testar_voltar.py depois
+	@$(MAKE) --no-print-directory carregar
+	@$(DC) exec -T airflow python tests/testar_voltar.py depois
+	@$(DC) exec -T airflow python tests/testar_voltar.py apagar
+
 # ------------------------------------------------- provas publicas (sem solucao)
 testar-docs: ## (prova) coerencia dos .md e sentinela da familia de imagens
 	@python3 tests/conferir_docs.py
@@ -163,10 +173,12 @@ testar-sem-solucao: ## (prova) etapas e chamados reprovam sem nada feito + docs
 	@# metrica de uma rodada anterior faria a etapa 7 passar sem nada feito
 	@$(DC) restart statsd
 	@$(DC) rm -sfv prometheus
+	@$(DC) run --rm --no-deps -T --entrypoint sh prometheus -c 'rm -rf /prometheus/*'
 	@$(DC) up -d --wait prometheus
 	@$(DC) exec -T airflow python tests/testar_trilha.py --so-reprova
 	@$(MAKE) --no-print-directory dag d=2026-08-30
 	@$(DC) exec -T airflow python tests/testar_cenarios.py
+	@$(MAKE) --no-print-directory testar-voltar
 	@$(MAKE) --no-print-directory testar-docs
 
 testar-com-solucao: subir ## (prova, repo privado) aplica SOLUCOES=pasta: solucoes aprovam, erradas reprovam

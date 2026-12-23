@@ -16,7 +16,7 @@ echo "$*" >> "$LAB/pedidos"
 case "$*" in
   inspect*) echo healthy ;;
   "compose restart statsd") rm -f "$LAB/metrica_statsd" ;;
-  "compose rm -sfv prometheus") rm -f "$LAB/metrica_prometheus" ;;
+  "compose run"*" prometheus -c rm -rf /prometheus/*") rm -f "$LAB/metrica_prometheus" ;;
   *"testar_trilha.py --so-reprova")
     [ ! -e "$LAB/metrica_statsd" ] && [ ! -e "$LAB/metrica_prometheus" ] || exit 1 ;;
 esac
@@ -38,7 +38,9 @@ with tempfile.TemporaryDirectory() as lab:
         pedidos = fh.read().splitlines()
 
 assert p.returncode == 0, "a prova repetida falhou com as metricas antigas:\n" + p.stdout
-# so o que e do laboratorio e das metricas: nenhum volume com nome, nada do aluno
+# so as metricas: nenhum volume inteiro, nada do aluno
 apagam = [l for l in pedidos if " down" in l or "volume " in l or " rm " in l]
-assert apagam == ["compose rm -sfv prometheus"], "apagou alem das metricas: %s" % apagam
+assert apagam == ["compose rm -sfv prometheus",
+                  "compose run --rm --no-deps -T --entrypoint sh prometheus -c rm -rf /prometheus/*"], \
+    "apagou alem das metricas: %s" % apagam
 print("✅ testar-sem-solucao repetido: as metricas antigas saem antes da prova")
