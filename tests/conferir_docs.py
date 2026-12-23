@@ -12,7 +12,7 @@ O que e conferido:
   4. cada etapa da trilha (01 a 09) tem README.md;
   5. cada chamado tem chamado.md (com '# Titulo' e '**De:**'), 3 dicas,
      modelo.sql e conferir.sql;
-  6. os artefatos de gabarito usados por liga/gabarito.py existem.
+  e nenhum .md traz pronto o comando do dbt que a etapa 3 pede para montar.
 """
 import os
 import re
@@ -53,6 +53,20 @@ for arq in MD:
         n_links += 1
         if not os.path.exists(destino):
             erros.append("%s: link quebrado -> %s" % (arq, alvo))
+
+# a etapa 3 pede que o aluno monte o comando do dbt: nenhum .md o traz pronto
+for arq in MD:
+    for n, linha in enumerate(ler(arq).splitlines(), 1):
+        if re.search(r"""\bdbt["']?\s+build\b[^`]*\s--\w""", linha):
+            erros.append("%s:%d: comando do dbt pronto para colar passa a etapa 3" % (arq, n))
+
+# o clone que o roteiro manda fazer: endereco de verdade, dentro de ~/jornada
+for arq in MD:
+    texto = ler(arq)
+    if re.search(r"git clone\s+<", texto):
+        erros.append("%s: git clone com endereco generico" % arq)
+    if "git clone" in texto and "cd ~/jornada\n" not in texto:
+        erros.append("%s: o git clone tem que ser feito em ~/jornada" % arq)
 
 # 2 e 3. comandos make -----------------------------------------------------
 alvos_make = set(re.findall(r"^([a-zA-Z0-9_-]+):", ler("Makefile"), re.M))
@@ -103,11 +117,41 @@ for c in sorted(chamados):
         if not os.path.exists(os.path.join(RAIZ, base, arq)):
             erros.append("%s: falta %s" % (base, arq))
 
-# 6. artefatos de gabarito -------------------------------------------------
-for rel in ("revisao.md", "retentativas.json", "promover.sh", "ci.yml", "slo.sql",
-            "runbook.md", "tests/sem_pedido_no_futuro.sql", "tests/frescor_gold.sql"):
-    if not os.path.exists(os.path.join(RAIZ, "gabarito", rel)):
-        erros.append("gabarito: falta %s" % rel)
+# a resposta da trilha nao fica no repositorio publico: nem alvo make, nem
+# arquivo, nem a oferta dela nos textos
+_ALVO = "gabarito"
+if re.search(r"^%s[\w-]*:" % _ALVO, open(os.path.join(RAIZ, "Makefile"), encoding="utf-8").read(), re.M):
+    erros.append("Makefile: o alvo %s* nao volta ao repositorio publico" % _ALVO)
+for _pasta, _subs, _nomes in os.walk(RAIZ):
+    _subs[:] = [s for s in _subs if s not in (".git", "__pycache__", "saida", "trabalho",
+                                              "chamados", "dados", "carga", "tests")]
+    for _n in _nomes:
+        _rel = os.path.relpath(os.path.join(_pasta, _n), RAIZ).replace(os.sep, "/")
+        if _rel.startswith(_ALVO + "/") or _n.startswith(_ALVO):
+            erros.append("%s: a resposta da trilha nao fica no repositorio publico" % _rel)
+        elif _n.endswith((".md", ".py", ".sh", ".txt", ".ipynb")):
+            with open(os.path.join(_pasta, _n), encoding="utf-8", errors="ignore") as _fh:
+                if "make " + _ALVO in _fh.read():
+                    erros.append("%s: oferece make %s" % (_rel, _ALVO))
+
+# a secao de ajuda que o «Travou?» manda ler tem de existir no curso
+_titulos, _citadas = set(), []
+for _pasta, _subs, _nomes in os.walk(RAIZ):
+    _subs[:] = [s for s in _subs if s not in (".git", "__pycache__", "saida", "trabalho",
+                                              "chamados", "dados", "tests")]
+    for _n in _nomes:
+        if not _n.endswith((".md", ".py")):
+            continue
+        with open(os.path.join(_pasta, _n), encoding="utf-8", errors="ignore") as _fh:
+            _txt = _fh.read()
+        if _n.endswith(".md"):
+            _titulos |= {re.sub(r"^#{1,6}\s+\W*", "", l).strip()
+                         for l in _txt.splitlines() if re.match(r"#{1,6}\s", l)}
+        _citadas += [(os.path.relpath(os.path.join(_pasta, _n), RAIZ), c)
+                     for c in re.findall(r"Leia o «([^»]+)» d[oa] ", _txt)]
+for _arq, _nome in _citadas:
+    if _nome not in _titulos:
+        erros.append("%s: manda ler «%s», que nao e titulo de secao do curso" % (_arq, _nome))
 
 print("links: %d   comandos make: %d   chamados: %d" % (n_links, n_make, len(chamados)))
 if erros:

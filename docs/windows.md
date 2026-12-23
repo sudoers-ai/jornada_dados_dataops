@@ -26,7 +26,8 @@ Reinicie se for pedido. Abra o **Ubuntu** pelo menu Iniciar e crie seu usuário 
 
 ```bash
 sudo apt update && sudo apt install -y git make
-git clone <endereço-do-repositório> jornada_dados_dataops
+mkdir -p ~/jornada && cd ~/jornada
+git clone https://github.com/sudoers-ai/jornada_dados_dataops.git
 cd jornada_dados_dataops
 make verificar
 make subir
@@ -34,7 +35,7 @@ make subir
 
 ## Dicas
 
-- **Guarde o projeto dentro do Linux** (ex.: `~/jornada_dados_dataops`), não em
+- **Guarde o projeto dentro do Linux** (ex.: `~/jornada/jornada_dados_dataops`), não em
   `/mnt/c/...`: dentro do Linux é muito mais rápido.
 - Os endereços (http://localhost:9640 etc.) abrem no navegador do Windows normalmente.
 - Porta ocupada? Troque no `.env` (ele é criado sozinho a partir do `.env.example`).

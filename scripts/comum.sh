@@ -36,5 +36,9 @@ exigir_no_ar() {
   if [ -n "$fora" ]; then
     echo; echo -e "  ${R}❌${F} Fora do ar:$fora. Rode ${N}make subir${F} (e veja: make status)"; echo; return 1
   fi
+  # container criado por uma versao antiga, como root: o que ele grava voce nao salva
+  if [ "$(docker inspect -f '{{.Config.User}}' "$(container airflow)" 2>/dev/null)" = root ]; then
+    echo; echo -e "  ${R}❌${F} O curso mudou. Rode ${N}make subir${F} e tente de novo."; echo; return 1
+  fi
   bash scripts/esperar.sh || return 1
 }

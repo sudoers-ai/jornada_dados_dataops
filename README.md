@@ -107,11 +107,9 @@ Cortes rápidos que ajudam no dia a dia.
 
 ```bash
 make conferir e=4      # confere a etapa 4, item por item
-make gabarito e=4      # aplica a resposta pronta da etapa 4 (para destravar)
 ```
 
-As respostas da trilha são públicas de propósito (é um tutorial guiado) e ficam em
-[`gabarito/`](gabarito/). As soluções dos **chamados** não: o repositório é público.
+🧭 **Travou?** Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve. Leia o «Deu errado?» do curso, rode `make conferir e=N` para ver o que falta e peça ajuda na **Recepção** da Liga (o grupo em que você entra pelo link que o Cogno te envia no privado ao entrar na Liga): cole essa saída e marque o Oráculo. Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.
 
 ## 🚨 Os chamados do dia a dia
 
@@ -137,7 +135,6 @@ Como são feitos: [cenarios/README.md](cenarios/README.md).
 | [`dbt_project/`](dbt_project/README.md) | os modelos (staging e marts) e os testes de dados |
 | [`observabilidade/`](observabilidade/) | Prometheus, alertas, statsd e o painel do Grafana |
 | [`carga/`](carga/) | a origem fixa (schema `loja`) |
-| [`gabarito/`](gabarito/) | as respostas da trilha |
 | [`cenarios/`](cenarios/README.md) | os chamados do dia a dia |
 | [`docs/`](docs/) | [Windows](docs/windows.md) · [checklist](docs/checklist.md) · [comandos](docs/comandos.md) · [FAQ](docs/faq.md) · [glossário](docs/glossario.md) |
 

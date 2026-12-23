@@ -1,7 +1,7 @@
 # Runbook (modelo): a carga noturna falhou
 
 > Copie para docs/runbook.md e complete. Um runbook é o passo a passo para
-> voltar ao normal sob pressão. Veja o gabarito em gabarito/runbook.md.
+> voltar ao normal sob pressão.
 
 ## Sintoma
 - (o que a pessoa vê quando dá errado)

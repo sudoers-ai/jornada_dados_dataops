@@ -15,8 +15,11 @@ negócio) você escreve na etapa 2, em `tests/`.
 Três ambientes, um por schema do mesmo Postgres (`dev`, `homolog`, `prod`), escolhidos
 pela variável `AMBIENTE` — é assim que a etapa de CI/CD promove a mudança.
 
-Rodar à mão (dentro do container do Airflow):
+Para rodar à mão, monte o comando. O que você precisa saber:
 
-```bash
-docker compose exec airflow bash -c 'cd dbt_project && /opt/dbt-venv/bin/dbt build --profiles-dir .'
-```
+* o dbt mora no container do Airflow, num ambiente próprio: o executável está em `/opt/dbt-venv/bin/`.
+  Entre no container com `docker compose exec airflow bash` e vá para a pasta `dbt_project/`;
+* há um subcomando que roda os modelos **e** os testes de uma vez: `/opt/dbt-venv/bin/dbt --help`
+  lista todos;
+* cada ambiente é um *target* do `profiles.yml` dessa pasta. Sem dizer qual, vale o da variável
+  `AMBIENTE` (`prod`, se você não mudou).

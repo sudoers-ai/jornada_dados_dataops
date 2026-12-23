@@ -22,7 +22,7 @@ conferida**: a IA não decide sozinha.
 
 ## ✍️ Sua vez
 
-1. Escreva o runbook (copie o modelo e complete, ou veja o gabarito):
+1. Escreva o runbook (copie o modelo e complete):
 
    ```bash
    cp docs/runbook.exemplo.md docs/runbook.md
@@ -44,6 +44,8 @@ conferida**: a IA não decide sozinha.
 ```bash
 make conferir e=9
 ```
+
+🧭 **Travou?** Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve. Leia o «Deu errado?» do curso, rode `make conferir e=9` para ver o que falta e peça ajuda na **Recepção** da Liga (o grupo em que você entra pelo link que o Cogno te envia no privado ao entrar na Liga): cole essa saída e marque o Oráculo. Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.
 
 A conferência vê se o runbook existe, se registra a sugestão da IA conferida, e
 se o serviço voltou (a gold existe de novo).

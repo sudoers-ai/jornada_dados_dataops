@@ -36,19 +36,27 @@ voltar alguma, o teste falha.
 1. `sem_pedido_no_futuro.sql`: nenhum pedido pode ter data depois de 2026-08-31.
 2. `frescor_gold.sql`: a gold `fct_pedidos_dia` tem que ter os 31 dias de agosto.
 
-O padrão de um teste singular está no gabarito (`gabarito/tests/`).
+🧭 **Travou?** Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve. Leia o «Deu errado?» do curso, rode `make conferir e=2` para ver o que falta e peça ajuda na **Recepção** da Liga (o grupo em que você entra pelo link que o Cogno te envia no privado ao entrar na Liga): cole essa saída e marque o Oráculo. Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.
 
 ## 🧪 Experimente errar (recomendado)
 
 Insira um pedido no futuro e veja o teste pegá-lo:
 
+Antes de inserir, rode a carga uma vez com a origem boa (`make dag d=2026-08-30`):
+assim a gold nasce só com os dias de agosto.
+
 ```bash
+make dag d=2026-08-30     # a carga boa, primeiro
 make psql
 insert into loja.pedidos values (999999, 1, 'entregue', '2027-01-01 10:00');
 \q
 make dag d=2026-08-30     # a tarefa dbt_test fica vermelha
 delete from loja.pedidos where id = 999999;   # desfaça (make carregar também volta tudo)
 ```
+
+A gold ficou com 32 dias? É que a primeira carga rodou com o pedido do futuro na
+origem. Apague o pedido e depois o dia a mais, no `make psql`:
+`delete from prod.fct_pedidos_dia where dia > '2026-08-31';`
 
 ## ✔️ Confira a etapa 2
 
