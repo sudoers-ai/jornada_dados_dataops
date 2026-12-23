@@ -34,7 +34,7 @@ include liga.mk
 .PHONY: ajuda verificar subir carregar status derruba limpar logs diagnostico \
         conferir dag backfill incidente psql sql cenario dica cenarios \
         testar-trilha testar-cenarios testar-voltar testar-docs testar-sem-solucao testar-com-solucao \
-        restaurar-momento
+        restaurar-momento donos
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -53,7 +53,11 @@ ajuda:  ## mostra esta ajuda
 verificar:   ## confere Docker, portas e memoria ANTES de subir
 	@bash scripts/verificar.sh
 
-subir: .liga.lock liga-aviso  ## sobe os servicos e carrega a origem na primeira vez
+# o Airflow grava na pasta como voce, e nao como root (antes de qualquer "up")
+donos: liga-env
+	@bash scripts/donos.sh
+
+subir: .liga.lock liga-aviso donos  ## sobe os servicos e carrega a origem na primeira vez
 	$(DC) up -d
 	@echo "aguardando o Postgres e o Airflow ficarem prontos (pode levar 1 a 2 min)..."
 	@bash scripts/esperar.sh
@@ -136,12 +140,17 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 	@bash scripts/esperar.sh
 	@rm -rf saida/solucoes; if [ -n "$(s)" ]; then mkdir -p saida/solucoes && cp -r "$(s)"/*.sql saida/solucoes/ 2>/dev/null || true; fi
 	@$(DC) exec -T airflow python tests/testar_cenarios.py $(if $(s),--solucoes saida/solucoes); r=$$?; rm -rf saida/solucoes; exit $$r
+	@$(DC) exec -T airflow python tests/testar_donos.py
 
 testar-voltar: ## (manutencao) parar, subir e recarregar nao apagam o que o aluno fez (pede a carga ja rodada)
 	@bash scripts/esperar.sh
 	@$(DC) exec -T airflow python tests/testar_voltar.py antes
+	@# o que uma instalacao antiga deixou como root: o subir tem que devolver
+	@$(DC) exec -T -u 0 airflow sh -c 'mkdir -p saida && touch saida/de_uma_versao_antiga'
 	@$(MAKE) --no-print-directory derruba
 	@$(MAKE) --no-print-directory subir
+	@$(DC) exec -T airflow python tests/testar_donos.py
+	@rm -f saida/de_uma_versao_antiga
 	@$(DC) exec -T airflow python tests/testar_voltar.py depois
 	@$(MAKE) --no-print-directory carregar
 	@$(DC) exec -T airflow python tests/testar_voltar.py depois
@@ -178,6 +187,7 @@ testar-sem-solucao: ## (prova) etapas e chamados reprovam sem nada feito + docs
 	@$(DC) exec -T airflow python tests/testar_trilha.py --so-reprova
 	@$(MAKE) --no-print-directory dag d=2026-08-30
 	@$(DC) exec -T airflow python tests/testar_cenarios.py
+	@$(DC) exec -T airflow python tests/testar_donos.py
 	@$(MAKE) --no-print-directory testar-voltar
 	@$(MAKE) --no-print-directory testar-docs
 
@@ -198,6 +208,7 @@ restaurar-momento:
 	  printf "  Para confirmar, digite SIM: "; read r; \
 	  [ "$$r" = "SIM" ] || { echo "  Cancelado."; exit 1; }; \
 	fi
+	@bash scripts/donos.sh
 	@$(DC) up -d
 	@bash scripts/esperar.sh
 	@$(DC) exec -T airflow bash carga/carregar.sh

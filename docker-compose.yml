@@ -74,8 +74,9 @@ services:
     <<: *airflow-comum
     image: ghcr.io/sudoers-ai/liga-airflow:${FAMILIA:-2027.1}
     container_name: dataops_airflow
-    # roda como root para poder gravar no repositorio montado e no volume de logs
-    user: "root"
+    # grava no repositorio montado como o dono dele, e nao como root: o make subir
+    # poe DONO_UID no .env (scripts/donos.sh). O grupo 0 e exigencia da imagem
+    user: "${DONO_UID:-0}:0"
     command: ["bash", "/opt/dataops/ferramentas/entrada.sh"]
     ports:
       - "127.0.0.1:${PORTA_AIRFLOW:-9640}:8080"
