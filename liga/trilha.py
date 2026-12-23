@@ -319,7 +319,9 @@ def verificar_e7(estados):
     itens.append(item(cod == 0 and '"health":"up"' in saida,
                       "o Prometheus está coletando as métricas do Airflow",
                       "o alvo de métricas do Airflow não está 'up' no Prometheus"))
-    cod, saida = rodar("curl -fsS '%s/api/v1/query?query=airflow_tarefas_sucesso_total' 2>/dev/null" % base)
+    # a ultima medida guardada, e nao a de agora: os contadores do statsd zeram no make derruba
+    cod, saida = rodar("curl -fsSG '%s/api/v1/query' --data-urlencode "
+                       "'query=last_over_time(airflow_tarefas_sucesso_total[90d])' 2>/dev/null" % base)
     itens.append(item(cod == 0 and '"value"' in saida,
                       "já há métricas da carga noturna no Prometheus",
                       "rode a carga (make dag d=2026-08-30) para gerar métricas"))

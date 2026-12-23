@@ -15,6 +15,11 @@ tarefa vermelha e veja o log. Quase sempre é um modelo com erro de SQL.
 **Quero recomeçar do zero.** `make limpar` apaga o banco; `make subir` recria tudo com a
 mesma origem.
 
+**`Permission denied` ao salvar um arquivo do curso.** Uma versão antiga criava como root o
+modelo do chamado. Atualize o curso (`git pull`) e rode `make subir`: os arquivos voltam a
+ser seus, sem `sudo`. Se continuar, na pasta do curso:
+`sudo chown -R "$(id -u):$(id -g)" .`
+
 **Porta ocupada.** Troque a porta no `.env` (criado a partir do `.env.example`) e
 `make subir` de novo.
 

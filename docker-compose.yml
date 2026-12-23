@@ -74,8 +74,9 @@ services:
     <<: *airflow-comum
     image: ghcr.io/sudoers-ai/liga-airflow:${FAMILIA:-2027.1}
     container_name: dataops_airflow
-    # roda como root para poder gravar no repositorio montado e no volume de logs
-    user: "root"
+    # grava no repositorio montado como o dono dele, e nao como root: o make subir
+    # poe DONO_UID no .env (scripts/donos.sh). O grupo 0 e exigencia da imagem
+    user: "${DONO_UID:-0}:0"
     command: ["bash", "/opt/dataops/ferramentas/entrada.sh"]
     ports:
       - "127.0.0.1:${PORTA_AIRFLOW:-9640}:8080"
@@ -108,12 +109,14 @@ services:
     container_name: dataops_prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
-      - "--storage.tsdb.retention.time=2d"
+      # guardadas entre uma aula e outra: a etapa 7 continua valendo na volta
+      - "--storage.tsdb.retention.time=90d"
     ports:
       - "127.0.0.1:${PORTA_PROMETHEUS:-9642}:9090"
     volumes:
       - ./observabilidade/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./observabilidade/alertas.yml:/etc/prometheus/alertas.yml:ro
+      - promdata:/prometheus
     healthcheck:
       test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:9090/-/healthy"]
       interval: 5s
@@ -153,3 +156,4 @@ volumes:
   pgdata:
   airflow_logs:
   grafana_data:
+  promdata:

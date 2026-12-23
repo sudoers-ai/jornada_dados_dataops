@@ -38,11 +38,13 @@ def ambiente():
 
 
 def git(*args):
-    """git no repositorio, como o dono dos arquivos. Dentro do container o
-    usuario e o root: o git recusaria o repositorio do aluno e, se aceitasse,
+    """git no repositorio, como o dono dos arquivos. Se o container estiver
+    como root, o git recusaria o repositorio do aluno e, se aceitasse,
     deixaria arquivos do .git com dono root. Devolve (codigo, saida)."""
     dono = os.stat(RAIZ)
-    p = subprocess.run(["git", "-C", RAIZ] + list(args), user=dono.st_uid, group=dono.st_gid,
+    # so o root troca de usuario; sem ser root, o container ja roda como o dono
+    como_dono = dict(user=dono.st_uid, group=dono.st_gid) if os.getuid() == 0 else {}
+    p = subprocess.run(["git", "-C", RAIZ] + list(args), **como_dono,
                        env=dict(os.environ, HOME="/tmp"), text=True,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     return p.returncode, p.stdout.strip()
